@@ -23,10 +23,22 @@ jobs:
             echo "::error::Configure SUPABASE_URL and SUPABASE_ANON_KEY in repository Actions secrets."
             exit 1
           fi
-          curl --silent --show-error --fail --retry 2 --retry-all-errors \
-            --max-time 20 --connect-timeout 8 \
-            --header "apikey: $SUPABASE_ANON_KEY" \
-            --header "Accept: application/openapi+json" \
-            "${SUPABASE_URL%/}/rest/v1/" |
-            jq -e '(.swagger or .openapi) and (.paths | type == "object")' >/dev/null
-          echo "Supabase PostgREST schema query succeeded."
+          base="${SUPABASE_URL%/}"
+          request=(curl --silent --show-error --retry 2 --max-time 15 --connect-timeout 6
+            --header "apikey: $SUPABASE_ANON_KEY")
+          "${request[@]}" --fail "$base/auth/v1/health" |
+            jq -e '.name == "GoTrue" and (.version | type == "string")' >/dev/null
+          echo "Supabase Auth is online."
+
+          # Migration 001 revokes anonymous table access. Verify PostgreSQL
+          # enforces it without requesting any rows or using privileged keys.
+          response="$(mktemp)"
+          trap 'rm -f "$response"' EXIT
+          status=$("${request[@]}" --output "$response" --write-out '%{http_code}' \
+            "$base/rest/v1/spaces?select=id&limit=0")
+          if [[ "$status" != 401 && "$status" != 403 ]] ||
+             ! jq -e '.code == "42501" and .message == "permission denied for table spaces"' "$response" >/dev/null; then
+            echo "::error::Unexpected database permission response (HTTP $status). Check project health and anonymous grants."
+            exit 1
+          fi
+          echo "PostgreSQL responded and the spaces table remains private."
