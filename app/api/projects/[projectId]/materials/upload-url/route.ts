@@ -1,3 +1,4 @@
+import { checkLimit } from "@/lib/auth/rate-limit";
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -95,6 +96,8 @@ export async function POST(
     const filePath = generateStoragePath(user.id, projectId, materialId, fileName);
 
     // 7. Generate signed upload URL and token using admin client
+    const limited = await checkLimit(user.id, "upload");
+    if (limited) return limited;
     const adminSupabase = createAdminClient();
     const { data: signedData, error: signError } = await adminSupabase.storage
       .from("materials")
@@ -103,7 +106,7 @@ export async function POST(
     if (signError) {
       console.error("[upload-url] Failed to create signed upload URL:", signError);
       return NextResponse.json(
-        { error: `Failed to initialize storage upload: ${signError.message}` },
+        { error: "Failed to initialize storage upload" },
         { status: 500 }
       );
     }
@@ -121,7 +124,7 @@ export async function POST(
     );
   } catch (error) {
     console.error("[upload-url] Unexpected error:", error);
-    const message = error instanceof Error ? error.message : "Internal server error";
+    const message = "Internal server error";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

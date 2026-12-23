@@ -225,7 +225,7 @@ describe("DELETE /api/spaces/[spaceId] — Delete Space Route Security & Cascade
     expect(body.error).toBe("Unable to delete Space. Please try again.");
   });
 
-  it("7. cleans up physical storage files for materials in the space's projects", async () => {
+  it("7. defers storage cleanup until the cascade commits", async () => {
     mockProjectsSelect.mockReturnValue({
       eq: vi.fn().mockReturnValue({
         eq: vi.fn().mockResolvedValue({
@@ -254,9 +254,6 @@ describe("DELETE /api/spaces/[spaceId] — Delete Space Route Security & Cascade
     });
 
     expect(response.status).toBe(200);
-    expect(mockStorageRemove).toHaveBeenCalledWith([
-      "user-1/proj-1/chapter1.pdf",
-      "user-1/proj-1/slides.pdf",
-    ]);
+    expect(mockStorageRemove).not.toHaveBeenCalled();
   });
 });

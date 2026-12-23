@@ -73,7 +73,7 @@ export function RecommendationsContent({
 
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await (supabase as any)
+      const {error} = await (supabase as any)
         .from("recommendations")
         .update({
           is_dismissed: nextState,
@@ -81,6 +81,7 @@ export function RecommendationsContent({
           updated_at: now,
         })
         .eq("id", recId);
+      if (error) throw error;
     } catch (err) {
       console.error("Failed to update recommendation:", err);
       // Revert on error

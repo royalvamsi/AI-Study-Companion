@@ -1,3 +1,4 @@
+import { checkLimit } from "@/lib/auth/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth/api-auth";
 import { streamTutorResponse } from "@/lib/ai/tutor";
@@ -44,6 +45,8 @@ export async function GET(
       return NextResponse.json({ error: "Project not found or unauthorized" }, { status: 404 });
     }
 
+    const limited = await checkLimit(user.id, "tutor");
+    if (limited) return limited;
     const learningContext = await getPersistentLearningContext(user.id, projectId);
     const openingMessage = await generateTutorOpeningMessage(user.id, projectId, learningContext);
 
@@ -103,7 +106,7 @@ export async function POST(
         .eq("user_id", user.id)
         .single();
 
-      if (!material) {
+      if (!material || material.status !== "ready") {
         return NextResponse.json(
           { error: "Material not found in project or unauthorized" },
           { status: 404 }
@@ -111,6 +114,14 @@ export async function POST(
       }
     }
 
+    if (conversationId) {
+      const {data, error} = await supabase.from("conversations").select("id")
+        .eq("id", conversationId).eq("user_id", user.id).eq("project_id", projectId).maybeSingle();
+      if (error) throw error;
+      if (!data) return NextResponse.json({error:"Conversation not found"}, {status:404});
+    }
+    const limited = await checkLimit(user.id, "tutor");
+    if (limited) return limited;
     // 1. Retrieve relevant RAG chunks — scoped strictly to this project (and target material if specified)
     const retrievedChunks = await retrieveChunks(message, projectId, {
       userId: user.id,
@@ -177,13 +188,14 @@ export async function POST(
 
     if (conversationId) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: messages } = await (supabase.from("messages") as any)
+      const { data: messages, error: messagesError } = await (supabase.from("messages") as any)
         .select("role, content")
         .eq("conversation_id", conversationId)
-        .order("created_at", { ascending: true })
+        .order("created_at", { ascending: false })
         .limit(10);
+    if (messagesError) throw messagesError;
 
-      history = messages ?? [];
+      history = (messages ?? []).reverse();
     }
 
     // 5. Fetch structured persistent learning context (strengths, weaknesses, recurring mistakes, recent quiz performance)

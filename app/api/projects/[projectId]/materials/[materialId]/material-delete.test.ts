@@ -230,7 +230,7 @@ describe("DELETE /api/projects/[projectId]/materials/[materialId] — Production
     expect(mockStorageRemove).not.toHaveBeenCalled();
   });
 
-  it("5. storage object is deleted using the DB's exact file_path", async () => {
+  it("5. route defers storage deletion to the database queue", async () => {
     const customDbFilePath = "custom-user-folder/project-a/material-b/lecture-notes.pdf";
     mockMaterialsSelect.mockReturnValue({
       eq: vi.fn().mockReturnValue({
@@ -257,7 +257,7 @@ describe("DELETE /api/projects/[projectId]/materials/[materialId] — Production
     });
 
     expect(response.status).toBe(200);
-    expect(mockStorageRemove).toHaveBeenCalledWith([customDbFilePath]);
+    expect(mockStorageRemove).not.toHaveBeenCalled();
     expect(mockStorageRemove).not.toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining("*")]));
   });
 
@@ -481,7 +481,7 @@ describe("DELETE /api/projects/[projectId]/materials/[materialId] — Production
     expect(response2.status).toBe(404);
   });
 
-  it("12. storage failure is handled safely without deleting DB record", async () => {
+  it("12. storage outages do not prevent durable queueing", async () => {
     mockStorageRemove.mockResolvedValue({
       data: null,
       error: { message: "Internal storage gateway timeout" },
@@ -496,11 +496,9 @@ describe("DELETE /api/projects/[projectId]/materials/[materialId] — Production
       params: Promise.resolve({ projectId: validProjectId, materialId: validMaterialId }),
     });
 
-    expect(response.status).toBe(500);
-    const body = await response.json();
-    expect(body.error).toContain("storage");
-    // Crucial: DB record must NOT have been deleted when storage delete fails!
-    expect(mockMaterialsDelete).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(mockMaterialsDelete).toHaveBeenCalled();
+    expect(mockStorageRemove).not.toHaveBeenCalled();
   });
 
   it("13. DB cleanup failure is handled safely without leaking raw SQL or paths", async () => {
@@ -629,7 +627,7 @@ describe("DELETE /api/projects/[projectId]/materials/[materialId] — Production
 
     expect(response.status).toBe(200);
     // Verified: storage.remove called ONLY with canonicalFilePath from the DB, NEVER the client payload
-    expect(mockStorageRemove).toHaveBeenCalledWith([canonicalFilePath]);
+    expect(mockStorageRemove).not.toHaveBeenCalled();
     expect(mockStorageRemove).not.toHaveBeenCalledWith(["victim-user/other-project/secret-file.pdf"]);
   });
 

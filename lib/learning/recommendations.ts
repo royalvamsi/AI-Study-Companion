@@ -63,7 +63,7 @@ export async function buildRecommendations(
 ): Promise<RecommendationRow[]> {
   const supabase = createAdminClient();
 
-  const { data: masteryRaw } = await supabase
+  const { data: masteryRaw, error: masteryRawError } = await supabase
     .from("concept_mastery")
     .select(`
       concept_id,
@@ -75,18 +75,20 @@ export async function buildRecommendations(
     `)
     .eq("project_id", projectId)
     .eq("user_id", userId);
+    if (masteryRawError) throw masteryRawError;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const masteryData = masteryRaw as MasteryWithConcept[] | null;
   if (!masteryData || masteryData.length === 0) return [];
 
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  const { data: mistakeRaw } = await supabase
+  const { data: mistakeRaw, error: mistakeRawError } = await supabase
     .from("mistakes")
     .select("concept_id, occurrence_count")
     .eq("project_id", projectId)
     .eq("user_id", userId)
     .gte("last_occurred_at", thirtyDaysAgo);
+    if (mistakeRawError) throw mistakeRawError;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const mistakeData = mistakeRaw as MistakeRow[] | null;
@@ -182,7 +184,7 @@ export async function syncRecommendations(
   const supabase = options?.client ?? createAdminClient();
 
   // 1. Fetch all currently active, undismissed recommendations
-  const { data: existingActiveRaw } = await supabase
+  const { data: existingActiveRaw, error: existingActiveRawError } = await supabase
     .from("recommendations")
     .select(
       "id, project_id, user_id, concept_id, priority, action_type, reasoning, is_dismissed, status, updated_at, created_at"
@@ -191,6 +193,7 @@ export async function syncRecommendations(
     .eq("user_id", userId)
     .eq("status", "active")
     .eq("is_dismissed", false);
+    if (existingActiveRawError) throw existingActiveRawError;
 
   const existingActive = (existingActiveRaw ?? []) as RecommendationRow[];
 
@@ -228,7 +231,7 @@ export async function syncRecommendations(
         untouchedCount++;
       } else {
         const now = new Date().toISOString();
-        await supabase
+        const { error } = await supabase
           .from("recommendations")
           .update({
             priority: rec.priority,
@@ -238,7 +241,8 @@ export async function syncRecommendations(
           })
           .eq("id", existing.id);
 
-        updatedCount++;
+        if (error) throw error;
+      updatedCount++;
 
         if (options?.emitEvents) {
           await emitActivityEvent({
@@ -251,7 +255,7 @@ export async function syncRecommendations(
       }
     } else {
       const now = new Date().toISOString();
-      await supabase.from("recommendations").insert({
+      const { error } = await supabase.from("recommendations").insert({
         project_id: rec.project_id,
         user_id: rec.user_id,
         concept_id: rec.concept_id,
@@ -263,6 +267,7 @@ export async function syncRecommendations(
         updated_at: now,
       });
 
+      if (error) throw error;
       insertedCount++;
 
       if (options?.emitEvents) {
@@ -280,7 +285,7 @@ export async function syncRecommendations(
   for (const [conceptId, row] of existingByConcept.entries()) {
     if (!newConceptIds.has(conceptId)) {
       const now = new Date().toISOString();
-      await supabase
+      const { error } = await supabase
         .from("recommendations")
         .update({
           status: "superseded",
@@ -288,6 +293,7 @@ export async function syncRecommendations(
         })
         .eq("id", row.id);
 
+      if (error) throw error;
       supersededCount++;
     }
   }
@@ -310,9 +316,8 @@ export async function refreshAndGetTopRecommendation(
   userId: string
 ): Promise<RecommendationRow | null> {
   const recs = await buildRecommendations(projectId, userId);
-  if (recs.length === 0) return null;
 
   await syncRecommendations(projectId, userId, recs, { emitEvents: false });
 
-  return recs[0];
+  return recs[0] ?? null;
 }

@@ -1,3 +1,4 @@
+import {usageFor} from "./usage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getGrowthAnalysis, GrowthSummary } from "@/lib/learning/growth";
 
@@ -125,10 +126,7 @@ export async function getProjectAnalytics(
   const growth = await getGrowthAnalysis(projectId, userId);
 
   // 5. Aggregate AI activity server-side with verified ownership
-  const { data: aiLogsRaw } = await (supabase.from("ai_usage_logs") as any)
-    .select("id, feature, model, latency_ms, input_tokens, output_tokens, estimated_cost_usd, status, created_at")
-    .eq("project_id", projectId);
-
+  const aiLogsRaw = await usageFor(userId, projectId);
   const aiLogs: Array<{
     status: string;
     estimated_cost_usd: number | null;

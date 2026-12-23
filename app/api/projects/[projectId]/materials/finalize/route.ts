@@ -18,10 +18,7 @@ import {
  * and object existence, inserts the material record into the database, and fires Inngest.
  * Idempotent: safe to retry if network response was lost.
  */
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export async function POST(request: Request, { params }: { params: Promise<{ projectId: string }> }) {
   try {
     const { projectId } = await params;
     const supabase = await createServerClient();
@@ -58,34 +55,25 @@ export async function POST(
     try {
       body = await request.json();
     } catch {
-      return NextResponse.json(
-        { error: "Invalid JSON payload" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
     }
 
     const { materialId, fileName, filePath, fileType, fileSize } = body;
 
     // 4. Validate metadata fields
     if (!materialId || !isValidUUID(materialId)) {
-      return NextResponse.json(
-        { error: "Valid UUID materialId is required" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Valid UUID materialId is required" }, { status: 400 });
     }
 
     if (!fileName || typeof fileName !== "string" || !isSafeFileName(fileName)) {
       return NextResponse.json(
         { error: "Valid fileName is required without dangerous path segments or separators" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!filePath || typeof filePath !== "string") {
-      return NextResponse.json(
-        { error: "filePath is required" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "filePath is required" }, { status: 400 });
     }
 
     const resolvedFileType = resolveCanonicalFileType(fileName, fileType);
@@ -95,22 +83,16 @@ export async function POST(
           error:
             "Only PDF (.pdf), Word (.docx), PowerPoint (.pptx), Markdown (.md), and plain text (.txt) files are supported",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (typeof fileSize !== "number" || fileSize <= 0) {
-      return NextResponse.json(
-        { error: "Valid fileSize in bytes is required" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Valid fileSize in bytes is required" }, { status: 400 });
     }
 
     if (fileSize > MAX_MATERIAL_FILE_SIZE) {
-      return NextResponse.json(
-        { error: "File too large. Maximum size is 50MB." },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "File too large. Maximum size is 50MB." }, { status: 400 });
     }
 
     // 5. Strict storage path validation (must match authenticated user, project, and material ID)
@@ -123,10 +105,7 @@ export async function POST(
     });
 
     if (!isPathValid) {
-      return NextResponse.json(
-        { error: "Invalid or unauthorized storage file path" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Invalid or unauthorized storage file path" }, { status: 400 });
     }
 
     // 6. Idempotency Check:
@@ -144,12 +123,13 @@ export async function POST(
     // We execute separate .eq() lookups to avoid interpolating raw filePaths into PostgREST filter strings,
     // which can fail on filenames containing commas, parentheses, or filter delimiters.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: materialById } = await (supabase.from("materials") as any)
+    const { data: materialById, error: materialByIdError } = await (supabase.from("materials") as any)
       .select()
       .eq("project_id", projectId)
       .eq("user_id", user.id)
       .eq("id", materialId)
       .maybeSingle();
+    if (materialByIdError) throw materialByIdError;
 
     if (materialById) {
       if (materialById.file_path === filePath) {
@@ -159,22 +139,25 @@ export async function POST(
       // Same materialId but different filePath: conflict, not an idempotent retry
       return NextResponse.json(
         { error: "Conflict: a material with this ID already exists with a different file path" },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
-    const { data: materialByPath } = await (supabase.from("materials") as any)
+    const { data: materialByPath, error: materialByPathError } = await (
+      supabase.from("materials") as any
+    )
       .select()
       .eq("project_id", projectId)
       .eq("user_id", user.id)
       .eq("file_path", filePath)
       .maybeSingle();
+    if (materialByPathError) throw materialByPathError;
 
     if (materialByPath) {
       // Same filePath already referenced by an existing material (different materialId)
       return NextResponse.json(
         { error: "Conflict: this storage file path is already referenced by an existing material" },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -183,9 +166,7 @@ export async function POST(
     let fileExists = false;
 
     try {
-      const { data: existsData } = await adminSupabase.storage
-        .from("materials")
-        .exists(filePath);
+      const { data: existsData } = await adminSupabase.storage.from("materials").exists(filePath);
       fileExists = Boolean(existsData);
     } catch (existsErr) {
       console.warn("[finalize] exists() check threw, falling back to list():", existsErr);
@@ -194,14 +175,12 @@ export async function POST(
     if (!fileExists) {
       const folder = `${user.id}/${projectId}/${materialId}`;
       const pathFileName = filePath.split("/").slice(3).join("/");
-      const { data: listData } = await adminSupabase.storage
-        .from("materials")
-        .list(folder);
+      const { data: listData } = await adminSupabase.storage.from("materials").list(folder);
 
       if (listData && Array.isArray(listData)) {
         fileExists = listData.some(
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (item: any) => item.name === pathFileName || item.name === fileName
+          (item: any) => item.name === pathFileName || item.name === fileName,
         );
       }
     }
@@ -209,13 +188,13 @@ export async function POST(
     if (!fileExists) {
       return NextResponse.json(
         { error: "Uploaded file not found in storage. Please upload again." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     // 8. Insert row into materials table
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: material, error: insertError } = await (supabase.from("materials") as any)
+    const { data: material, error: insertError } = await (adminSupabase.from("materials") as any)
       .insert({
         id: materialId,
         project_id: projectId,
@@ -237,11 +216,14 @@ export async function POST(
       // A record with matching materialId but differing file_path does NOT reference this storage object.
       // Never delete a Storage object that is already referenced by an existing material record.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: referencingMaterial } = await (adminSupabase.from("materials") as any)
+      const { data: referencingMaterial, error: lookupError } = await (
+        adminSupabase.from("materials") as any
+      )
         .select()
         .eq("file_path", filePath)
         .maybeSingle();
 
+      if (lookupError) throw lookupError;
       if (referencingMaterial) {
         if (
           referencingMaterial.id === materialId &&
@@ -252,23 +234,23 @@ export async function POST(
           return NextResponse.json({ material: referencingMaterial }, { status: 200 });
         }
         // Referencing material exists (e.g. different materialId or project), do NOT delete Storage
-        return NextResponse.json(
-          { error: `Failed to create record: ${insertError.message}` },
-          { status: 500 }
-        );
+        return NextResponse.json({ error: "Failed to create record" }, { status: 500 });
       }
 
       // Safe orphan cleanup: only clean up if no material record references the Storage object
       try {
-        await adminSupabase.storage.from("materials").remove([filePath]);
+        const { data: reserved, error: reserveError } = await adminSupabase.rpc("reserve_orphan", {
+          p_path: filePath,
+        });
+        if (reserveError) throw reserveError;
+        if (!reserved) return NextResponse.json({ error: "File is referenced" }, { status: 409 });
+        const { error: removalError } = await adminSupabase.storage.from("materials").remove([filePath]);
+        if (removalError) throw removalError;
       } catch (cleanupErr) {
         console.warn("[finalize] Failed to clean up orphaned storage object:", cleanupErr);
       }
 
-      return NextResponse.json(
-        { error: `Failed to create record: ${insertError.message}` },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "Failed to create record" }, { status: 500 });
     }
 
     // 9. Fire Inngest event for background AI processing
@@ -291,7 +273,9 @@ export async function POST(
 
       // Mark materials row as failed rather than leaving it stuck in queued
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: updatedMaterial, error: updateError } = await (supabase.from("materials") as any)
+      const { data: updatedMaterial, error: updateError } = await (
+        adminSupabase.from("materials") as any
+      )
         .update({
           status: "failed",
           error_message: failureReason,
@@ -302,11 +286,7 @@ export async function POST(
 
       if (updateError) {
         console.error("[finalize] Failed to update status after Inngest error:", updateError);
-        finalMaterial = {
-          ...material,
-          status: "failed",
-          error_message: failureReason,
-        };
+        throw updateError;
       } else if (updatedMaterial) {
         finalMaterial = updatedMaterial;
       }
@@ -326,7 +306,7 @@ export async function POST(
     return NextResponse.json({ material: finalMaterial }, { status: 201 });
   } catch (error) {
     console.error("[finalize] Unexpected error:", error);
-    const message = error instanceof Error ? error.message : "Internal server error";
+    const message = "Material operation failed";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
@@ -336,10 +316,7 @@ export async function POST(
  * Explicit safe-cleanup contract for orphaned storage objects.
  * Guarantees that a storage object is NEVER deleted if an existing material record references it.
  */
-export async function DELETE(
-  request: Request,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ projectId: string }> }) {
   try {
     const { projectId } = await params;
     const supabase = await createServerClient();
@@ -370,23 +347,12 @@ export async function DELETE(
     try {
       body = await request.json();
     } catch {
-      return NextResponse.json(
-        { error: "Invalid JSON payload" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
     }
 
     const { materialId, filePath } = body;
-    if (
-      !materialId ||
-      !filePath ||
-      typeof materialId !== "string" ||
-      typeof filePath !== "string"
-    ) {
-      return NextResponse.json(
-        { error: "Valid materialId and filePath are required" },
-        { status: 400 }
-      );
+    if (!materialId || !filePath || typeof materialId !== "string" || typeof filePath !== "string") {
+      return NextResponse.json({ error: "Valid materialId and filePath are required" }, { status: 400 });
     }
 
     // 4. Validate storage path
@@ -398,10 +364,7 @@ export async function DELETE(
     });
 
     if (!isPathValid) {
-      return NextResponse.json(
-        { error: "Invalid or unauthorized storage file path" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Invalid or unauthorized storage file path" }, { status: 400 });
     }
 
     // 5. Check if any material record references this exact storage object path.
@@ -409,30 +372,38 @@ export async function DELETE(
     // A record with matching materialId but differing file_path does NOT reference this storage object.
     const adminSupabase = createAdminClient();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: referencingMaterial } = await (adminSupabase.from("materials") as any)
+    const { data: referencingMaterial, error: lookupError } = await (
+      adminSupabase.from("materials") as any
+    )
       .select("id")
       .eq("file_path", filePath)
       .maybeSingle();
 
+    if (lookupError) throw lookupError;
     if (referencingMaterial) {
       // NEVER delete a storage object that is referenced by an existing material record
       return NextResponse.json(
         { error: "Cannot delete: storage object is referenced by an existing material record" },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
     // 6. Safe to clean up orphaned storage object
-    await adminSupabase.storage.from("materials").remove([filePath]);
+    const { data: reserved, error: reserveError } = await adminSupabase.rpc("reserve_orphan", {
+      p_path: filePath,
+    });
+    if (reserveError) throw reserveError;
+    if (!reserved) return NextResponse.json({ error: "File is referenced" }, { status: 409 });
+    const { error: removalError } = await adminSupabase.storage.from("materials").remove([filePath]);
+    if (removalError) throw removalError;
 
     return NextResponse.json(
       { success: true, message: "Orphaned storage object cleaned up" },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error) {
     console.error("[finalize-cleanup] Unexpected error:", error);
-    const message = error instanceof Error ? error.message : "Internal server error";
+    const message = "Material operation failed";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
-

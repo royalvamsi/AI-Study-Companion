@@ -22,7 +22,7 @@ export async function logAiUsage(params: LogAiUsageParams): Promise<void> {
   try {
     const supabase = createAdminClient();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (supabase.from("ai_usage_logs") as any).insert({
+    const {error} = await (supabase.from("ai_usage_logs") as any).insert({
       user_id: params.userId ?? null,
       project_id: params.projectId ?? null,
       feature: params.feature,
@@ -34,7 +34,8 @@ export async function logAiUsage(params: LogAiUsageParams): Promise<void> {
       status: params.status,
       error: params.error ?? null,
     });
+    if (error) throw error;
   } catch {
-    // Intentionally silent — never let logging break the caller
+    console.warn("AI usage was not recorded", params.feature);
   }
 }

@@ -1,3 +1,4 @@
+import { checkLimit } from "@/lib/auth/rate-limit";
 import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { GrowthContent } from "@/components/growth/growth-content";
@@ -25,7 +26,7 @@ export default async function GrowthPage() {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: allMasteryRaw } = await (supabase.from("concept_mastery") as any)
-    .select("project_id, concept_id, mastery_score, trend, assessment_count, concepts(name)")
+    .select("project_id, concept_id, mastery_score, previous_score, last_assessed_at, trend, assessment_count, concepts(name)")
     .eq("user_id", user.id)
     .order("mastery_score", { ascending: false });
 
@@ -37,10 +38,10 @@ export default async function GrowthPage() {
     conceptId: m.concept_id,
     conceptName: m.concepts?.name ?? "Concept",
     currentScore: m.mastery_score,
-    previousScore: null,
+    previousScore: m.previous_score,
     trend: "IMPROVING" as ConceptTrend,
     assessmentCount: m.assessment_count,
-    lastAssessedAt: null,
+    lastAssessedAt: m.last_assessed_at,
   }));
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -48,10 +49,10 @@ export default async function GrowthPage() {
     conceptId: m.concept_id,
     conceptName: m.concepts?.name ?? "Concept",
     currentScore: m.mastery_score,
-    previousScore: null,
+    previousScore: m.previous_score,
     trend: "NEEDS_ATTENTION" as ConceptTrend,
     assessmentCount: m.assessment_count,
-    lastAssessedAt: null,
+    lastAssessedAt: m.last_assessed_at,
   }));
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -59,10 +60,10 @@ export default async function GrowthPage() {
     conceptId: m.concept_id,
     conceptName: m.concepts?.name ?? "Concept",
     currentScore: m.mastery_score,
-    previousScore: null,
+    previousScore: m.previous_score,
     trend: "STABLE" as ConceptTrend,
     assessmentCount: m.assessment_count,
-    lastAssessedAt: null,
+    lastAssessedAt: m.last_assessed_at,
   }));
 
   let overallTrend: ConceptTrend = "STABLE";
@@ -76,7 +77,9 @@ export default async function GrowthPage() {
     overallTrend,
   };
 
-  const narrative = await generateGrowthNarrative({
+  const narrative = allMastery.length && await checkLimit(user.id, "growth")
+    ? "Your progress is shown below. AI summaries will resume next hour."
+    : await generateGrowthNarrative({
     userId: user.id,
     growthSummary,
   });

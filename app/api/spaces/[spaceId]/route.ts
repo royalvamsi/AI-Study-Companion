@@ -69,37 +69,7 @@ export async function DELETE(
       );
     }
 
-    // 4. Best-effort storage cleanup for materials belonging to this space's projects
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: projects } = await (supabase.from("projects") as any)
-        .select("id")
-        .eq("space_id", cleanSpaceId)
-        .eq("user_id", user.id);
-
-      if (projects && projects.length > 0) {
-        const projectIds = projects.map((p: { id: string }) => p.id);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { data: materials } = await (supabase.from("materials") as any)
-          .select("file_path")
-          .in("project_id", projectIds);
-
-        if (materials && materials.length > 0) {
-          const filePaths = materials
-            .map((m: { file_path: string | null }) => m.file_path)
-            .filter((fp: string | null): fp is string => typeof fp === "string" && fp.length > 0);
-
-          if (filePaths.length > 0) {
-            await supabase.storage.from("materials").remove(filePaths);
-          }
-        }
-      }
-    } catch (storageErr) {
-      console.warn("[DELETE /api/spaces/[spaceId]] Storage cleanup warning:", storageErr);
-    }
-
-    // 5. Delete space record from database (cascades all dependent project & learning records)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // Cascading material deletes enqueue cleanup in the same transaction.
     const { error: deleteError } = await (supabase.from("spaces") as any)
       .delete()
       .eq("id", cleanSpaceId)

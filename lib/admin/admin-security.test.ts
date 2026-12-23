@@ -96,6 +96,9 @@ describe("Admin Authorization & Security Audit (Section E)", () => {
         if (table === "activity_events") {
           return { select: mockSelect };
         }
+        if (table === "ai_usage_logs") return {
+          select: () => ({order: vi.fn().mockReturnThis(), range: async () => ({data:[]})}),
+        };
         // Generic mock for other tables
         return {
           select: vi.fn().mockReturnValue({
@@ -225,8 +228,8 @@ describe("Admin Authorization & Security Audit (Section E)", () => {
           return {
             select: vi.fn().mockReturnValue({
               eq: vi.fn().mockReturnValue({
-                order: vi.fn().mockReturnValue({
-                  limit: vi.fn().mockResolvedValue({
+                order: vi.fn().mockReturnThis(),
+                range: vi.fn().mockResolvedValue({
                     data: [
                       {
                         id: "ai-log-1",
@@ -240,7 +243,6 @@ describe("Admin Authorization & Security Audit (Section E)", () => {
                         created_at: "2026-01-04T00:00:00Z",
                       },
                     ],
-                  }),
                 }),
               }),
             }),

@@ -63,8 +63,8 @@ export function calculateMasteryUpdate(
   const previousScore = existing?.mastery_score ?? 0;
   const assessmentCount = (existing?.assessment_count ?? 0) + 1;
 
-  const historyWeight = existing ? 0.6 : 0;
-  const recentWeight = existing ? 0.4 : 1.0;
+  const historyWeight = assessmentCount > 1 ? 0.6 : 0;
+  const recentWeight = assessmentCount > 1 ? 0.4 : 1.0;
   const newScore = previousScore * historyWeight + recentPerformance * recentWeight;
   const roundedNewScore = Math.round(newScore * 100) / 100;
   const scoreDelta = Math.round((roundedNewScore - previousScore) * 100) / 100;

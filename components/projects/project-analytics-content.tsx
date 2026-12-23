@@ -51,6 +51,7 @@ const eventTypeLabels: Record<string, { label: string; color: string }> = {
   TUTOR_MESSAGE: { label: "Tutor Query", color: "bg-amber-50 text-amber-700 border-amber-200" },
   QUIZ_STARTED: { label: "Quiz Started", color: "bg-stone-100 text-stone-700 border-stone-200" },
   QUESTION_ANSWERED: { label: "Question Answered", color: "bg-stone-100 text-stone-700 border-stone-200" },
+  ASSESSMENT_COMPLETED: { label: "Quiz Completed", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
   QUIZ_COMPLETED: { label: "Quiz Completed", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
   MASTERY_UPDATED: { label: "Mastery Updated", color: "bg-amber-50 text-amber-700 border-amber-200" },
   RECOMMENDATION_CREATED: { label: "Recommendation", color: "bg-stone-100 text-stone-700 border-stone-200" },

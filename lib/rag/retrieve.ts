@@ -31,7 +31,6 @@ export async function retrieveChunks(
   }
 ): Promise<RetrievedChunk[]> {
   const targetMatchCount = options?.matchCount ?? 8;
-  const fetchCount = options?.materialId ? Math.max(targetMatchCount * 5, 40) : targetMatchCount;
 
   // 1. Embed the query
   const embedding = await generateEmbedding(query, {
@@ -42,10 +41,11 @@ export async function retrieveChunks(
   // 2. Call the pgvector RPC — always scoped to this project
   const supabase = createAdminClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await (supabase.rpc as any)("match_chunks", {
+  const { data, error } = await (supabase.rpc as any)("search_study_chunks", {
+    match_material_id: options?.materialId ?? null,
     query_embedding: embedding,
     match_project_id: projectId,
-    match_count: fetchCount,
+    match_count: targetMatchCount,
     match_threshold: PARTIAL_THRESHOLD,
   });
 

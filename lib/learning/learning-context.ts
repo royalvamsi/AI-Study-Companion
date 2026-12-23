@@ -30,10 +30,11 @@ export async function getPersistentLearningContext(
 
   // 0. Fetch Project's Stated Learning Goal
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: projectRow } = await (supabase.from("projects") as any)
+  const { data: projectRow, error: projectRowError } = await (supabase.from("projects") as any)
     .select("learning_goal")
     .eq("id", projectId)
     .maybeSingle();
+    if (projectRowError) throw projectRowError;
 
   const rawGoal = projectRow?.learning_goal;
   const learningGoal: string | null =
@@ -43,10 +44,11 @@ export async function getPersistentLearningContext(
 
   // 1. Fetch Concept Mastery (strengths & weaknesses)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: masteryRows } = await (supabase.from("concept_mastery") as any)
+  const { data: masteryRows, error: masteryRowsError } = await (supabase.from("concept_mastery") as any)
     .select("mastery_score, trend, concepts(name)")
     .eq("project_id", projectId)
     .eq("user_id", userId);
+    if (masteryRowsError) throw masteryRowsError;
 
   const strengths: string[] = [];
   const weaknesses: string[] = [];
@@ -66,30 +68,33 @@ export async function getPersistentLearningContext(
 
   // 2. Fetch Recent Recurring Mistakes
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: mistakeRows } = await (supabase.from("mistakes") as any)
-    .select("question_text, error_type, occurrence_count")
+  const { data: mistakeRows, error: mistakeRowsError } = await (supabase.from("mistakes") as any)
+    .select("question_text, mistake_type, occurrence_count")
     .eq("project_id", projectId)
     .eq("user_id", userId)
     .order("occurrence_count", { ascending: false })
     .limit(3);
+    if (mistakeRowsError) throw mistakeRowsError;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recurringMistakes = ((mistakeRows as any[]) ?? []).map(
-    (m: { question_text?: string; error_type?: string; occurrence_count?: number }) =>
-      `"${m.question_text?.slice(0, 50)}..." (${m.error_type || "conceptual gap"}, ${m.occurrence_count ?? 1}x)`
+    (m: { question_text?: string; mistake_type?: string; occurrence_count?: number }) =>
+      `"${m.question_text?.slice(0, 50) ?? "Previous question"}..." (${m.mistake_type || "conceptual gap"}, ${m.occurrence_count ?? 1}x)`
   );
 
   // 3. Fetch Recent Assessment Scores
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: assessmentRows } = await (supabase.from("assessments") as any)
-    .select("score, created_at")
+  const { data: assessmentRows, error: assessmentRowsError } = await supabase.from("assessments")
+    .select("score, completed_at")
     .eq("project_id", projectId)
     .eq("user_id", userId)
-    .order("created_at", { ascending: false })
+    .eq("status", "completed")
+    .order("completed_at", { ascending: false })
     .limit(3);
+    if (assessmentRowsError) throw assessmentRowsError;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const recentQuizScores = ((assessmentRows as any[]) ?? []).map((a: { score?: number }) => a.score ?? 0);
+  const recentQuizScores = (assessmentRows ?? []).flatMap(a => a.score === null ? [] : [a.score]);
 
   // 4. Compose structured, bounded context for the Tutor prompt
   const sections: string[] = [];
