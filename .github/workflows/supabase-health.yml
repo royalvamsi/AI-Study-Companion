@@ -1,0 +1,32 @@
+name: Supabase health check
+
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify the Supabase database API without reading learner data
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$SUPABASE_URL" =~ ^https://[a-z0-9]+\.supabase\.co/?$ || -z "$SUPABASE_ANON_KEY" ]]; then
+            echo "::error::Configure SUPABASE_URL and SUPABASE_ANON_KEY in repository Actions secrets."
+            exit 1
+          fi
+          curl --silent --show-error --fail --retry 2 --retry-all-errors \
+            --max-time 20 --connect-timeout 8 \
+            --header "apikey: $SUPABASE_ANON_KEY" \
+            --header "Accept: application/openapi+json" \
+            "${SUPABASE_URL%/}/rest/v1/" |
+            jq -e '(.swagger or .openapi) and (.paths | type == "object")' >/dev/null
+          echo "Supabase PostgREST schema query succeeded."
