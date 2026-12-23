@@ -1,3 +1,4 @@
+import {usageFor} from "./usage";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface GlobalActivityEvent {
@@ -182,10 +183,7 @@ export async function getGlobalAnalytics(userId: string): Promise<GlobalAnalytic
   }));
 
   // 5. Server-side only query of ai_usage_logs, strictly scoped by user_id
-  const { data: aiLogsRaw } = await (supabase.from("ai_usage_logs") as any)
-    .select("id, feature, model, latency_ms, input_tokens, output_tokens, estimated_cost_usd, status, created_at")
-    .eq("user_id", userId);
-
+  const aiLogsRaw = await usageFor(userId);
   const aiLogs = (aiLogsRaw || []) as Array<{
     status: string;
     estimated_cost_usd: number | null;

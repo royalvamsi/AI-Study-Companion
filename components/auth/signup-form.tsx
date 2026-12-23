@@ -15,7 +15,7 @@ export function SignupForm() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  const [success, setSuccess] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -30,10 +30,11 @@ export function SignupForm() {
 
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
+          emailRedirectTo: window.location.origin + "/callback",
           data: { display_name: displayName || email.split("@")[0] },
         },
       });
@@ -44,7 +45,11 @@ export function SignupForm() {
       }
 
       // If email confirmation is disabled in Supabase, redirect immediately
-      setSuccess(true);
+      if (!data.session) {
+        setSuccess("Check your email and follow the confirmation link to finish signing up.");
+        return;
+      }
+      setSuccess("Redirecting to your workspace...");
       setTimeout(() => {
         router.push("/dashboard");
         router.refresh();
@@ -78,7 +83,7 @@ export function SignupForm() {
           Account created!
         </div>
         <div className="text-emerald-700 text-xs">
-          Redirecting to your workspace...
+          {success}
         </div>
       </div>
     );

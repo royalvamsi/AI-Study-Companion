@@ -498,13 +498,14 @@ export const processMaterial = inngest.createFunction(
         project_id: projectId,
         content: chunk.content,
         chunk_index: chunk.chunkIndex,
+        ingestion_key: materialId + ":" + chunk.chunkIndex,
         page_number: chunk.pageNumber ?? null,
         embedding: embeddings[i],
       }));
 
       for (let i = 0; i < rows.length; i += 50) {
         const batch = rows.slice(i, i + 50);
-        const { error } = await supabase.from("material_chunks").insert(batch);
+        const { error } = await supabase.from("material_chunks").upsert(batch, {onConflict:"ingestion_key"});
         if (error) throw new Error(`Failed to store chunks: ${error.message}`);
       }
     });
@@ -519,29 +520,35 @@ export const processMaterial = inngest.createFunction(
       }
 
       const fullText = extractedPages.pages.map((p: { text: string; pageNumber: number }) => p.text).join("\n\n");
-      const preview = fullText.slice(0, 8000);
+      // Sample across the document within the existing prompt budget.
+      const preview = fullText.length <= 8000 ? fullText : Array.from({length:8}, (_,i) => {
+        const start = Math.floor((fullText.length-995)*i/7);
+        return fullText.slice(start,start+995);
+      }).join("\n…\n");
 
       const concepts = await extractConcepts(preview, materialId, userId, projectId);
 
       if (concepts.length > 0) {
-        const { error } = await supabase.from("concepts").insert(
+        const { error } = await supabase.from("concepts").upsert(
           concepts.map((c) => ({
+            ingestion_key: materialId + ":" + c.name.trim().toLowerCase(),
             project_id: projectId,
             name: c.name,
             description: c.description,
             source_material_id: materialId,
-          }))
+          })), {onConflict:"ingestion_key",ignoreDuplicates:true}
         );
         if (error) throw new Error(`Failed to store concepts: ${error.message}`);
 
-        const { data: inserted } = await supabase
+        const { data: inserted, error: insertedError } = await supabase
           .from("concepts")
           .select("id")
           .eq("project_id", projectId)
           .eq("source_material_id", materialId);
+    if (insertedError) throw insertedError;
 
         if (inserted && inserted.length > 0) {
-          await supabase.from("concept_mastery").upsert(
+          const {error: seedError} = await supabase.from("concept_mastery").upsert(
             inserted.map((c: { id: string }) => ({
               project_id: projectId,
               user_id: userId,
@@ -551,6 +558,7 @@ export const processMaterial = inngest.createFunction(
             })),
             { onConflict: "project_id,user_id,concept_id", ignoreDuplicates: true }
           );
+          if (seedError) throw seedError;
         }
       }
     });
@@ -564,10 +572,8 @@ export const processMaterial = inngest.createFunction(
         return;
       }
 
-      await supabase
-        .from("materials")
-        .update({ status: "ready" })
-        .eq("id", materialId);
+      const {error: readyError} = await supabase.from("materials").update({ status: "ready" }).eq("id", materialId);
+      if (readyError) throw readyError;
 
       await emitActivityEvent({
         projectId,

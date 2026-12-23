@@ -51,6 +51,7 @@ export async function middleware(request: NextRequest) {
   if (
     !user &&
     pathname !== "/" &&
+    pathname !== "/callback" &&
     !pathname.startsWith("/login") &&
     !pathname.startsWith("/signup") &&
     !pathname.startsWith("/forgot-password") &&

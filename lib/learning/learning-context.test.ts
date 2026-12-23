@@ -57,11 +57,11 @@ vi.mock("@/lib/supabase/admin", () => ({
           select: () => ({
             eq: () => ({
               eq: () => ({
-                order: () => ({
+                eq: () => ({ order: () => ({
                   limit: vi.fn().mockResolvedValue({
                     data: mockAssessmentRows,
                   }),
-                }),
+                }) }),
               }),
             }),
           }),

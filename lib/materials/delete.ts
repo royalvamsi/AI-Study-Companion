@@ -1,5 +1,4 @@
 import { isValidUUID } from "@/lib/materials/validation";
-import { createAdminClient } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface DeleteMaterialParams {
@@ -31,7 +30,7 @@ export interface DeleteMaterialResult {
  * 2. Confirms project ownership (project must belong to authenticated user).
  * 3. Confirms material existence & ownership (material must belong to project and user).
  * 4. Derives storage path strictly from the verified DB record (never client-provided).
- * 5. Cleans up exact Storage object (idempotent if already deleted/missing).
+ * 5. Queues exact Storage path via a database trigger.
  * 6. Deletes DB record (cascading material_chunks, concepts, and concept_mastery).
  * 7. Never leaks internal paths, SQL errors, or stack traces.
  */
@@ -40,7 +39,6 @@ export async function deleteMaterial({
   materialId,
   userId,
   supabase,
-  adminSupabase,
 }: DeleteMaterialParams): Promise<DeleteMaterialResult> {
   // 1. Validate ID formats
   if (!isValidUUID(projectId)) {
@@ -115,35 +113,7 @@ export async function deleteMaterial({
     };
   }
 
-  // 4. Safe Storage cleanup
-  // Delete ONLY the exact storage path derived from the verified DB record
-  const storageClient = adminSupabase ?? createAdminClient();
-  const filePathToDelete = material.file_path;
-
-  if (filePathToDelete && typeof filePathToDelete === "string" && filePathToDelete.trim().length > 0) {
-    try {
-      const { error: storageError } = await storageClient.storage
-        .from("materials")
-        .remove([filePathToDelete]);
-
-      if (storageError) {
-        console.error("[deleteMaterial] Failed to remove storage file:", storageError);
-        return {
-          success: false,
-          error: "Failed to remove material file from storage. Please try again.",
-          status: 500,
-        };
-      }
-    } catch (err) {
-      console.error("[deleteMaterial] Unexpected error removing storage file:", err);
-      return {
-        success: false,
-        error: "Failed to remove material file from storage. Please try again.",
-        status: 500,
-      };
-    }
-  }
-
+  // Cascade and durable cleanup queue commit together.
   // 5. Database record cleanup
   // Foreign keys ON DELETE CASCADE automatically clean material_chunks, concepts, and concept_mastery
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -338,10 +338,10 @@ export function QuizContent({
                   }}
                 >
                   <SelectTrigger className="w-full sm:flex-1 bg-white border border-black/15 text-ink text-xs h-11 rounded-xl px-3 hover:border-black/30 focus:border-orange focus:ring-1 focus:ring-orange shadow-xs cursor-pointer font-sans transition-colors">
-                    <SelectValue placeholder="All Materials">
+                    <SelectValue placeholder="Latest ready material">
                       {(val: string | null) => {
                         const cur = val || selectedMaterial;
-                        if (cur === "ALL") return "All Materials (Combined)";
+                        if (cur === "ALL") return "Latest ready material";
                         const m = projectMaterials.find((mat) => mat.id === cur);
                         return m?.file_name ?? "Select material";
                       }}
@@ -349,7 +349,7 @@ export function QuizContent({
                   </SelectTrigger>
                   <SelectContent className="bg-white border border-black/10 text-ink shadow-lg rounded-xl font-sans">
                     <SelectItem value="ALL" className="text-xs cursor-pointer">
-                      All Materials (Combined)
+                      Latest ready material
                     </SelectItem>
                     {projectMaterials.map((m) => (
                       <SelectItem key={m.id} value={m.id} className="text-xs cursor-pointer">

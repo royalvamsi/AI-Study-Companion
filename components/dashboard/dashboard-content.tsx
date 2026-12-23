@@ -146,6 +146,7 @@ const eventTypeMeta: Record<
   MATERIAL_READY: { label: "Material processed", icon: FileText, color: "text-neutral-700 bg-neutral-100 border-black/5" },
   MATERIAL_PROCESSING: { label: "Processing document", icon: FileText, color: "text-amber-800 bg-amber-50 border-amber-200" },
   TUTOR_MESSAGE: { label: "Studied with AI Tutor", icon: MessageSquare, color: "text-[#E85D24] bg-orange-50 border-orange/20" },
+  ASSESSMENT_COMPLETED: { label: "Completed assessment", icon: ClipboardCheck, color: "text-emerald-800 bg-emerald-50 border-emerald-200" },
   QUIZ_COMPLETED: { label: "Completed assessment", icon: ClipboardCheck, color: "text-emerald-800 bg-emerald-50 border-emerald-200" },
   MASTERY_UPDATED: { label: "Concept mastery updated", icon: TrendingUp, color: "text-neutral-800 bg-neutral-100 border-black/5" },
   RECOMMENDATION_CREATED: { label: "New recommendation generated", icon: Sparkles, color: "text-amber-800 bg-amber-50 border-amber-200" },

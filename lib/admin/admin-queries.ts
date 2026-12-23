@@ -1,3 +1,4 @@
+import {usageFor} from "@/lib/learning/usage";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface AdminActivityFilters {
@@ -216,12 +217,8 @@ export async function getAdminPlatformOverview(
   }
 
   // 7. Fetch AI Usage Logs (server-side only)
-  const { data: aiLogsRaw, count: totalAiCalls } = await (supabase.from("ai_usage_logs") as any)
-    .select("id, user_id, feature, model, latency_ms, input_tokens, output_tokens, estimated_cost_usd, status, created_at", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .limit(40);
-
-  const aiLogs = aiLogsRaw || [];
+  const aiLogs = await usageFor(null);
+  const totalAiCalls = aiLogs.length;
   let totalCostUsd = 0;
   let totalTokens = 0;
   let successCount = 0;
@@ -249,7 +246,7 @@ export async function getAdminPlatformOverview(
   const successRate = aiLogs.length > 0 ? Math.round((successCount / aiLogs.length) * 1000) / 10 : 100;
   const averageLatencyMs = latencyCount > 0 ? Math.round(totalLatency / latencyCount) : 0;
 
-  const recentAiLogs = aiLogs.map((l: any) => ({
+  const recentAiLogs = aiLogs.slice(0,40).map((l: any) => ({
     id: l.id,
     userId: l.user_id,
     feature: l.feature,
@@ -429,12 +426,7 @@ export async function getAdminUserDetail(targetUserId: string) {
         .eq("user_id", targetUserId)
         .order("mastery_score", { ascending: false }),
 
-      (supabase.from("ai_usage_logs") as any)
-        .select("id, feature, model, latency_ms, input_tokens, output_tokens, estimated_cost_usd, status, created_at")
-        .eq("user_id", targetUserId)
-        .order("created_at", { ascending: false })
-        .limit(25),
-
+      usageFor(targetUserId),
       (supabase.from("recommendations") as any)
         .select("id, project_id, concept_id, priority, action_type, reasoning, status, created_at, projects(name)")
         .eq("user_id", targetUserId)
@@ -452,7 +444,7 @@ export async function getAdminUserDetail(targetUserId: string) {
       ? Math.round((validScores.reduce((sum: number, s: number) => sum + s, 0) / validScores.length) * 10) / 10
       : 0;
 
-  const aiLogs = aiLogsRes.data || [];
+  const aiLogs = aiLogsRes;
   const totalCostUsd = aiLogs.reduce(
     (sum: number, l: any) => sum + (Number(l.estimated_cost_usd) || 0),
     0
@@ -476,7 +468,7 @@ export async function getAdminUserDetail(targetUserId: string) {
     aiUsage: {
       totalCalls: aiLogs.length,
       totalCostUsd: Math.round(totalCostUsd * 10000) / 10000,
-      logs: aiLogs,
+      logs: aiLogs.slice(0,25),
     },
   };
 }

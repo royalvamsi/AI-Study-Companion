@@ -89,6 +89,7 @@ vi.mock("@/lib/supabase/server", () => ({
           select: vi.fn().mockImplementation(() => {
             const filters: Record<string, any> = {};
             const builder: any = {
+          insert: mockInsert, update: mockUpdate,
               eq: vi.fn().mockImplementation((col: string, val: any) => {
                 filters[col] = val;
                 return builder;
@@ -121,10 +122,12 @@ vi.mock("@/lib/supabase/server", () => ({
 
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
+    rpc: vi.fn().mockResolvedValue({data:true,error:null}),
     from: vi.fn().mockImplementation((table: string) => {
       if (table === "materials") {
         const filters: Record<string, any> = {};
         const builder: any = {
+          insert: mockInsert, update: mockUpdate,
           select: vi.fn().mockImplementation(() => builder),
           eq: vi.fn().mockImplementation((col: string, val: any) => {
             filters[col] = val;

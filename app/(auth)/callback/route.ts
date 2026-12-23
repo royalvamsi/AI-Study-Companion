@@ -11,8 +11,9 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createServerClient();
-    await supabase.auth.exchangeCodeForSession(code);
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) return NextResponse.redirect(new URL("/dashboard", requestUrl.origin));
   }
 
-  return NextResponse.redirect(new URL("/dashboard", requestUrl.origin));
+  return NextResponse.redirect(new URL("/login?error=confirmation_failed", requestUrl.origin));
 }

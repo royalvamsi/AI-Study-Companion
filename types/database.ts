@@ -9,7 +9,14 @@ export type Json =
 export interface Database {
   public: {
     Tables: {
+      storage_cleanup: {
+        Relationships: [];
+        Row: {path:string; queued_at:string; removed_at:string|null};
+        Insert: {path:string};
+        Update: {removed_at?:string; queued_at?:string};
+      };
       profiles: {
+        Relationships: [];
         Row: {
           id: string;
           email: string;
@@ -38,6 +45,7 @@ export interface Database {
         };
       };
       spaces: {
+        Relationships: [];
         Row: {
           id: string;
           user_id: string;
@@ -61,6 +69,7 @@ export interface Database {
         };
       };
       projects: {
+        Relationships: [];
         Row: {
           id: string;
           space_id: string;
@@ -89,6 +98,7 @@ export interface Database {
         };
       };
       materials: {
+        Relationships: [];
         Row: {
           id: string;
           project_id: string;
@@ -123,6 +133,7 @@ export interface Database {
         };
       };
       material_chunks: {
+        Relationships: [];
         Row: {
           id: string;
           material_id: string;
@@ -148,6 +159,7 @@ export interface Database {
         };
       };
       concepts: {
+        Relationships: [];
         Row: {
           id: string;
           project_id: string;
@@ -170,6 +182,7 @@ export interface Database {
         };
       };
       conversations: {
+        Relationships: [];
         Row: {
           id: string;
           project_id: string;
@@ -192,6 +205,7 @@ export interface Database {
         };
       };
       messages: {
+        Relationships: [];
         Row: {
           id: string;
           conversation_id: string;
@@ -216,6 +230,7 @@ export interface Database {
         };
       };
       learning_context: {
+        Relationships: [];
         Row: {
           id: string;
           project_id: string;
@@ -248,6 +263,13 @@ export interface Database {
         };
       };
       concept_mastery: {
+        Relationships: [{
+          foreignKeyName: "concept_mastery_concept_id_fkey";
+          columns: ["concept_id"];
+          isOneToOne: false;
+          referencedRelation: "concepts";
+          referencedColumns: ["id"];
+        }];
         Row: {
           id: string;
           project_id: string;
@@ -282,6 +304,7 @@ export interface Database {
         };
       };
       mistakes: {
+        Relationships: [];
         Row: {
           id: string;
           project_id: string;
@@ -311,6 +334,7 @@ export interface Database {
         };
       };
       assessments: {
+        Relationships: [];
         Row: {
           id: string;
           project_id: string;
@@ -320,6 +344,7 @@ export interface Database {
           score: number | null;
           started_at: string;
           completed_at: string | null;
+          followup_pending: boolean;
           mastery_processed_at: string | null;
         };
         Insert: {
@@ -331,6 +356,7 @@ export interface Database {
           score?: number | null;
           started_at?: string;
           completed_at?: string | null;
+          followup_pending?: boolean;
           mastery_processed_at?: string | null;
         };
         Update: {
@@ -338,11 +364,14 @@ export interface Database {
           question_count?: number;
           score?: number | null;
           completed_at?: string | null;
+          followup_pending?: boolean;
           mastery_processed_at?: string | null;
         };
       };
       assessment_questions: {
+        Relationships: [];
         Row: {
+          created_at: string;
           id: string;
           assessment_id: string;
           concept_id: string | null;
@@ -383,6 +412,7 @@ export interface Database {
         };
       };
       recommendations: {
+        Relationships: [];
         Row: {
           id: string;
           project_id: string;
@@ -419,6 +449,7 @@ export interface Database {
         };
       };
       activity_events: {
+        Relationships: [];
         Row: {
           id: string;
           project_id: string | null;
@@ -438,6 +469,7 @@ export interface Database {
         Update: never;
       };
       ai_usage_logs: {
+        Relationships: [];
         Row: {
           id: string;
           user_id: string | null;
@@ -471,6 +503,15 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      quiz_evidence: { Args: {p_project:string; p_material:string}; Returns: Array<{id:string;content:string;page_number:number|null;chunk_index:number}> };
+      reserve_request: { Args: { p_user: string; p_feature: string }; Returns: boolean };
+      reserve_orphan: { Args: { p_path: string }; Returns: boolean };
+      create_quiz: { Args: { p_user: string; p_project: string; p_material: string; p_rows: Json }; Returns: { assessmentId: string; questions: Json[] } };
+      record_answer: {
+        Args: { p_user: string; p_project: string; p_assessment: string; p_question: string;
+          p_answer: string; p_score: number; p_correct: boolean; p_feedback: string; p_rubric: Json };
+        Returns: { isComplete: boolean; totalScore: number | null; masteryDeltas: Json[] } | null;
+      };
       match_chunks: {
         Args: {
           query_embedding: number[];
