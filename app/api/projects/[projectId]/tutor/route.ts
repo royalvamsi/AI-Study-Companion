@@ -140,6 +140,25 @@ export async function POST(
 
       const readable = new ReadableStream({
         async start(controller) {
+          if (conversationId) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const { error: saveError } = await (supabase.from("messages") as any).insert([
+              {
+                conversation_id: conversationId,
+                role: "user",
+                content: message,
+              },
+              {
+                conversation_id: conversationId,
+                role: "assistant",
+                content: responseMessage,
+                sources: [],
+                evidence_state: "INSUFFICIENT_EVIDENCE",
+              },
+            ]);
+            if (saveError) throw new Error("Unable to save tutor conversation");
+          }
+
           controller.enqueue(
             encoder.encode(`data: ${JSON.stringify({ content: responseMessage })}\n\n`)
           );
@@ -154,23 +173,6 @@ export async function POST(
           );
           controller.close();
 
-          if (conversationId) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            await (supabase.from("messages") as any).insert([
-              {
-                conversation_id: conversationId,
-                role: "user",
-                content: message,
-              },
-              {
-                conversation_id: conversationId,
-                role: "assistant",
-                content: responseMessage,
-                sources: [],
-                evidence_state: "INSUFFICIENT_EVIDENCE",
-              },
-            ]);
-          }
         },
       });
 
@@ -288,6 +290,25 @@ export async function POST(
             }
           }
 
+          if (conversationId) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const { error: saveError } = await (supabase.from("messages") as any).insert([
+              {
+                conversation_id: conversationId,
+                role: "user",
+                content: message,
+              },
+              {
+                conversation_id: conversationId,
+                role: "assistant",
+                content: fullResponse,
+                sources: citations,
+                evidence_state: evidenceState,
+              },
+            ]);
+            if (saveError) throw new Error("Unable to save tutor conversation");
+          }
+
           // Send citations and evidence state as final structured event
           controller.enqueue(
             encoder.encode(
@@ -304,24 +325,6 @@ export async function POST(
           // Log usage asynchronously
           tutorStream.logUsage(true).catch(() => {});
 
-          // Save messages to DB asynchronously
-          if (conversationId) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            await (supabase.from("messages") as any).insert([
-              {
-                conversation_id: conversationId,
-                role: "user",
-                content: message,
-              },
-              {
-                conversation_id: conversationId,
-                role: "assistant",
-                content: fullResponse,
-                sources: citations,
-                evidence_state: evidenceState,
-              },
-            ]);
-          }
         } catch (err) {
           tutorStream.logUsage(false, err instanceof Error ? err.message : String(err)).catch(() => {});
           controller.error(err);
