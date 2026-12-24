@@ -23,7 +23,7 @@ async function main() {
     throw new Error("Could not fetch projects: " + error?.message);
   }
 
-  const projWithGoal = projects.find((p: any) => p.learning_goal) || projects[0];
+  const projWithGoal = projects.find((p) => p.learning_goal) || projects[0];
 
   // Case A: Real project with learning_goal set
   const contextA = await getPersistentLearningContext(projWithGoal.user_id, projWithGoal.id);

@@ -12,15 +12,11 @@ import {
   Brain,
   ClipboardCheck,
   Sparkles,
-  Layers,
   Clock,
-  CheckCircle2,
-  DollarSign,
   Activity,
   Cpu,
   FolderKanban,
   ArrowRight,
-  ExternalLink,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -306,7 +302,7 @@ export function GlobalAnalyticsContent({ data }: GlobalAnalyticsContentProps) {
                         color: "#171717",
                         boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
                       }}
-                      formatter={(val: any) => [`${val}%`, "Score"]}
+                      formatter={(val) => [`${val}%`, "Score"]}
                       labelFormatter={(label, payload) => {
                         const item = payload?.[0]?.payload;
                         return item ? `${item.projectName} (${item.date})` : label;
@@ -361,7 +357,7 @@ export function GlobalAnalyticsContent({ data }: GlobalAnalyticsContentProps) {
                           color: "#171717",
                           boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
                         }}
-                        formatter={(val: any, name: any, item: any) => [
+                        formatter={(val, name, item) => [
                           `${val} calls (${item.payload.cost ? `$${item.payload.cost.toFixed(4)}` : "$0.00"})`,
                           "Volume",
                         ]}

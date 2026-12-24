@@ -27,7 +27,6 @@ import {
   ChevronRight,
   Menu,
   BarChart3,
-  Activity,
   Users,
   Filter,
   Cpu,

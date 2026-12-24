@@ -16,7 +16,6 @@ import {
 import {
   Send,
   Loader2,
-  Brain,
   User,
   FileText,
   AlertTriangle,
@@ -90,7 +89,12 @@ const STARTER_PROMPTS = [
   "Summarize the key definitions and formulas.",
 ];
 
-export function TutorChat({
+export function TutorChat(props: TutorChatProps) {
+  const key = JSON.stringify([props.activeProjectId, props.activeMaterialId, props.conversationId]);
+  return <TutorChatSession key={key} {...props} />;
+}
+
+function TutorChatSession({
   projects,
   activeProjectId,
   activeMaterialId,
@@ -105,9 +109,6 @@ export function TutorChat({
   );
   const [dismissedNotice, setDismissedNotice] = useState(false);
 
-  useEffect(() => {
-    setSelectedMaterialId(activeMaterialId ?? "ALL");
-  }, [activeMaterialId, activeProjectId]);
 
   const [messages, setMessages] = useState<
     Array<{
@@ -145,29 +146,6 @@ export function TutorChat({
     messagesEndRef.current?.scrollIntoView?.({ behavior: "smooth" });
   }, [messages, isStreaming]);
 
-  useEffect(() => {
-    if (initialMessages.length > 0) {
-      setMessages(
-        initialMessages.map((m) => ({
-          role: m.role,
-          content: m.content,
-          evidenceState: m.evidence_state,
-          citations: m.sources as Citation[] | undefined,
-        }))
-      );
-    } else if (initialOpeningGreeting) {
-      setMessages([
-        {
-          role: "assistant",
-          content: initialOpeningGreeting,
-          evidenceState: "SUPPORTED",
-          citations: [],
-        },
-      ]);
-    } else {
-      setMessages([]);
-    }
-  }, [initialMessages, initialOpeningGreeting]);
 
   const activeProject = projects.find((p) => p.id === activeProjectId);
   const readyMaterials =

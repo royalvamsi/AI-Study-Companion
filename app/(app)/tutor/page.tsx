@@ -33,13 +33,13 @@ export default async function TutorPage({
   const requestedMaterialId = params.materialId || params.material || null;
 
   // Fetch user's projects for project selector (strictly scoped to user)
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: projectsRaw } = await (supabase.from("projects") as any)
+   
+  const { data: projectsRaw } = await supabase.from("projects")
     .select("id, name, space_id, materials(id, status, file_name, page_count)")
     .eq("user_id", user.id)
     .order("name");
 
-  const projects = (projectsRaw as any[]) ?? [];
+  const projects = (projectsRaw) ?? [];
 
   let activeProjectId: string | null = null;
   let activeMaterialId: string | null = null;
@@ -69,8 +69,8 @@ export default async function TutorPage({
   // If a project is selected, create or load a conversation
   let conversationId: string | null = null;
   if (activeProjectId) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: existing } = await (supabase.from("conversations") as any)
+     
+    const { data: existing } = await supabase.from("conversations")
       .select("id")
       .eq("project_id", activeProjectId)
       .eq("user_id", user.id)
@@ -81,8 +81,8 @@ export default async function TutorPage({
     if (existing) {
       conversationId = existing.id;
     } else {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: newConv } = await (supabase.from("conversations") as any)
+       
+      const { data: newConv } = await supabase.from("conversations")
         .insert({
           project_id: activeProjectId,
           user_id: user.id,
@@ -104,8 +104,8 @@ export default async function TutorPage({
     created_at: string;
   }> = [];
   if (conversationId) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data } = await (supabase.from("messages") as any)
+     
+    const { data } = await supabase.from("messages")
       .select("id, role, content, sources, evidence_state, created_at")
       .eq("conversation_id", conversationId)
       .order("created_at", { ascending: true });

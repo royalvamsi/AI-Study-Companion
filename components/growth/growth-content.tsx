@@ -303,8 +303,8 @@ export function GrowthContent({ projects, mastery, narrative }: GrowthContentPro
                         fontSize: "12px",
                         boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
                       }}
-                      formatter={(value: any) => [`${value}%`, "Mastery Score"]}
-                      labelFormatter={(label: any) => {
+                      formatter={(value) => [`${value}%`, "Mastery Score"]}
+                      labelFormatter={(label) => {
                         const match = chartData.find((d) => d.name === label);
                         return match?.fullName ?? String(label);
                       }}

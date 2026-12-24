@@ -69,7 +69,13 @@ export interface Database {
         };
       };
       projects: {
-        Relationships: [];
+        Relationships: [{
+          foreignKeyName: "projects_space_id_fkey";
+          columns: ["space_id"];
+          isOneToOne: false;
+          referencedRelation: "spaces";
+          referencedColumns: ["id"];
+        }];
         Row: {
           id: string;
           space_id: string;
@@ -98,7 +104,13 @@ export interface Database {
         };
       };
       materials: {
-        Relationships: [];
+        Relationships: [{
+          foreignKeyName: "materials_project_id_fkey";
+          columns: ["project_id"];
+          isOneToOne: false;
+          referencedRelation: "projects";
+          referencedColumns: ["id"];
+        }];
         Row: {
           id: string;
           project_id: string;
@@ -107,6 +119,7 @@ export interface Database {
           file_path: string;
           file_type: string;
           status: "queued" | "processing" | "ready" | "failed";
+          size_bytes: number | null;
           page_count: number | null;
           error_message: string | null;
           created_at: string;
@@ -120,6 +133,7 @@ export interface Database {
           file_path: string;
           file_type?: string;
           status?: "queued" | "processing" | "ready" | "failed";
+          size_bytes?: number | null;
           page_count?: number | null;
           error_message?: string | null;
           created_at?: string;
@@ -127,6 +141,7 @@ export interface Database {
         };
         Update: {
           status?: "queued" | "processing" | "ready" | "failed";
+          size_bytes?: number | null;
           page_count?: number | null;
           error_message?: string | null;
           updated_at?: string;
@@ -159,7 +174,13 @@ export interface Database {
         };
       };
       concepts: {
-        Relationships: [];
+        Relationships: [{
+          foreignKeyName: "concepts_project_id_fkey";
+          columns: ["project_id"];
+          isOneToOne: false;
+          referencedRelation: "projects";
+          referencedColumns: ["id"];
+        }];
         Row: {
           id: string;
           project_id: string;
@@ -264,6 +285,12 @@ export interface Database {
       };
       concept_mastery: {
         Relationships: [{
+          foreignKeyName: "concept_mastery_project_id_fkey";
+          columns: ["project_id"];
+          isOneToOne: false;
+          referencedRelation: "projects";
+          referencedColumns: ["id"];
+        }, {
           foreignKeyName: "concept_mastery_concept_id_fkey";
           columns: ["concept_id"];
           isOneToOne: false;
@@ -412,7 +439,19 @@ export interface Database {
         };
       };
       recommendations: {
-        Relationships: [];
+        Relationships: [{
+          foreignKeyName: "recommendations_project_id_fkey";
+          columns: ["project_id"];
+          isOneToOne: false;
+          referencedRelation: "projects";
+          referencedColumns: ["id"];
+        }, {
+          foreignKeyName: "recommendations_concept_id_fkey";
+          columns: ["concept_id"];
+          isOneToOne: false;
+          referencedRelation: "concepts";
+          referencedColumns: ["id"];
+        }];
         Row: {
           id: string;
           project_id: string;

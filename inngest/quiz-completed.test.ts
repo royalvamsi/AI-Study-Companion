@@ -15,7 +15,7 @@ vi.mock("@/lib/activity/events", () => ({
   ActivityEventType: {
     MASTERY_UPDATED: "MASTERY_UPDATED",
   },
-  emitActivityEvent: (...args: any[]) => mockEmitActivityEvent(...args),
+  emitActivityEvent: (...args: unknown[]) => mockEmitActivityEvent(...args),
 }));
 
 describe("Quiz Completed Function - Idempotency & Duplicate-Run Guard (Section A)", () => {

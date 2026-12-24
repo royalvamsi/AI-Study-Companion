@@ -53,7 +53,7 @@ export default async function RecommendationsPage() {
   let recommendations = existingRecs ?? [];
 
   // If no recommendations exist yet but user has projects, generate them deterministically
-  const projectList = (projects as any[]) ?? [];
+  const projectList = (projects) ?? [];
   if (recommendations.length === 0 && projectList.length > 0) {
     for (const p of projectList) {
       const recs = await buildRecommendations(p.id, user.id);
@@ -89,7 +89,7 @@ export default async function RecommendationsPage() {
 
   return (
     <RecommendationsContent
-      initialRecommendations={(recommendations as any) ?? []}
+      initialRecommendations={recommendations ?? []}
       projects={projects ?? []}
       userId={user.id}
     />

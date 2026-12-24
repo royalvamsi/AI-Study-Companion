@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import {
@@ -25,7 +24,6 @@ import {
   Trophy,
   Lightbulb,
   MessageSquare,
-  Sparkles,
   RotateCcw,
 } from "lucide-react";
 
@@ -85,7 +83,12 @@ interface QuizContentProps {
   userId: string;
 }
 
-export function QuizContent({
+export function QuizContent(props: QuizContentProps) {
+  const key = JSON.stringify([props.activeProjectId, props.activeMaterialId]);
+  return <QuizContentSession key={key} {...props} />;
+}
+
+function QuizContentSession({
   projects,
   materials,
   activeProjectId,
@@ -97,10 +100,6 @@ export function QuizContent({
   const [selectedMaterial, setSelectedMaterial] = useState<string>(activeMaterialId ?? "ALL");
   const [dismissedNotice, setDismissedNotice] = useState(false);
 
-  useEffect(() => {
-    setSelectedProject(activeProjectId ?? "");
-    setSelectedMaterial(activeMaterialId ?? "ALL");
-  }, [activeProjectId, activeMaterialId]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [assessmentId, setAssessmentId] = useState<string | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);

@@ -17,7 +17,7 @@ async function main() {
   console.log("==================================================================\n");
 
   // 1. Check if column 'status' exists in DB
-  const { data: testCol, error: colErr } = await supabase
+  const { error: colErr } = await supabase
     .from("recommendations")
     .select("id, status, updated_at")
     .limit(1);

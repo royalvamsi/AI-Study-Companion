@@ -66,7 +66,7 @@ export async function getProjectAnalytics(
   const supabase = createAdminClient();
 
   // 1. Explicit ownership verification: verify project belongs to user
-  const { data: project, error: pErr } = await (supabase.from("projects") as any)
+  const { data: project, error: pErr } = await supabase.from("projects")
     .select("id, name, description, learning_goal, created_at, user_id")
     .eq("id", projectId)
     .eq("user_id", userId)
@@ -77,16 +77,16 @@ export async function getProjectAnalytics(
   }
 
   // 2. Fetch learning activity: recent activity_events scoped to project
-  const { data: recentEventsRaw } = await (supabase.from("activity_events") as any)
+  const { data: recentEventsRaw } = await supabase.from("activity_events")
     .select("id, event_type, payload, created_at")
     .eq("project_id", projectId)
     .order("created_at", { ascending: false })
     .limit(30);
 
-  const recentEvents: ProjectActivityEvent[] = (recentEventsRaw || []).map((e: any) => ({
+  const recentEvents: ProjectActivityEvent[] = (recentEventsRaw || []).map((e) => ({
     id: e.id,
     eventType: e.event_type,
-    payload: e.payload,
+    payload: e.payload && typeof e.payload === "object" && !Array.isArray(e.payload) ? e.payload : null,
     createdAt: e.created_at,
   }));
 
@@ -96,7 +96,7 @@ export async function getProjectAnalytics(
   }
 
   // 3. Fetch assessment performance
-  const { data: assessmentsRaw } = await (supabase.from("assessments") as any)
+  const { data: assessmentsRaw } = await supabase.from("assessments")
     .select("id, score, question_count, status, completed_at, started_at")
     .eq("project_id", projectId)
     .eq("status", "completed")
@@ -104,7 +104,7 @@ export async function getProjectAnalytics(
 
   const completedAssessments = assessmentsRaw || [];
   const scores = completedAssessments
-    .map((a: any) => (typeof a.score === "number" ? a.score : null))
+    .map((a) => (typeof a.score === "number" ? a.score : null))
     .filter((s: number | null): s is number => s !== null);
 
   const averageScore =
@@ -112,7 +112,7 @@ export async function getProjectAnalytics(
       ? Math.round((scores.reduce((a: number, b: number) => a + b, 0) / scores.length) * 10) / 10
       : 0;
 
-  const scoreTrend = completedAssessments.map((a: any) => ({
+  const scoreTrend = completedAssessments.map((a) => ({
     assessmentId: a.id,
     score: typeof a.score === "number" ? a.score : 0,
     completedAt: a.completed_at || a.started_at,

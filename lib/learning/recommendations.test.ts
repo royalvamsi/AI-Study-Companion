@@ -48,21 +48,21 @@ describe("Recommendations Inline Reasoning (Section 5)", () => {
 });
 
 describe("Recommendation Status Tracking & Non-Destructive Upsert (syncRecommendations)", () => {
-  function createMockSupabase(initialRows: any[]) {
+  function createMockSupabase(initialRows: Record<string, unknown>[]) {
     const rows = [...initialRows];
-    const updateCalls: any[] = [];
-    const insertCalls: any[] = [];
-    const deleteCalls: any[] = [];
+    const updateCalls: { updates: Record<string, unknown>; where: Record<string, unknown> }[] = [];
+    const insertCalls: unknown[] = [];
+    const deleteCalls: unknown[] = [];
 
     const client = {
-      from: (table: string) => {
+      from: () => {
         return {
           select: () => {
             return {
-              eq: (col1: string, val1: any) => ({
-                eq: (col2: string, val2: any) => ({
-                  eq: (col3: string, val3: any) => ({
-                    eq: (col4: string, val4: any) => {
+              eq: (col1: string, val1: unknown) => ({
+                eq: (col2: string, val2: unknown) => ({
+                  eq: (col3: string, val3: unknown) => ({
+                    eq: (col4: string, val4: unknown) => {
                       // Simulates .eq("project_id", p).eq("user_id", u).eq("status", "active").eq("is_dismissed", false)
                       const filtered = rows.filter((r) => {
                         return (
@@ -79,7 +79,7 @@ describe("Recommendation Status Tracking & Non-Destructive Upsert (syncRecommend
               }),
             };
           },
-          insert: (payload: any) => {
+          insert: (payload: Record<string, unknown> | Record<string, unknown>[]) => {
             const arr = Array.isArray(payload) ? payload : [payload];
             insertCalls.push(...arr);
             arr.forEach((item) => {
@@ -87,9 +87,9 @@ describe("Recommendation Status Tracking & Non-Destructive Upsert (syncRecommend
             });
             return Promise.resolve({ data: arr, error: null });
           },
-          update: (updates: any) => {
+          update: (updates: Record<string, unknown>) => {
             return {
-              eq: (col: string, val: any) => {
+              eq: (col: string, val: unknown) => {
                 updateCalls.push({ updates, where: { [col]: val } });
                 rows.forEach((r) => {
                   if (r[col] === val) {

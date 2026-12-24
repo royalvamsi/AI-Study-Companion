@@ -8,9 +8,9 @@ import {
 } from "./learning-context";
 
 let mockLearningGoal: string | null = null;
-let mockMasteryRows: any[] = [];
-let mockMistakeRows: any[] = [];
-let mockAssessmentRows: any[] = [];
+let mockMasteryRows: unknown[] = [];
+let mockMistakeRows: unknown[] = [];
+let mockAssessmentRows: unknown[] = [];
 
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({

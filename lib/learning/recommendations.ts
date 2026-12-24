@@ -77,7 +77,7 @@ export async function buildRecommendations(
     .eq("user_id", userId);
     if (masteryRawError) throw masteryRawError;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const masteryData = masteryRaw as MasteryWithConcept[] | null;
   if (!masteryData || masteryData.length === 0) return [];
 
@@ -90,7 +90,7 @@ export async function buildRecommendations(
     .gte("last_occurred_at", thirtyDaysAgo);
     if (mistakeRawError) throw mistakeRawError;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const mistakeData = mistakeRaw as MistakeRow[] | null;
 
   const mistakesByConceptId = new Map<string, number>();

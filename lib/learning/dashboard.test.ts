@@ -60,8 +60,8 @@ describe("User Home Dashboard - Section A Requirements", () => {
     expect(avgScore).toBe(90);
 
     // Empty state handling
-    const emptyConcepts: any[] = [];
-    const emptyAssessments: any[] = [];
+    const emptyConcepts: unknown[] = [];
+    const emptyAssessments: unknown[] = [];
     const emptyMastery = emptyConcepts.length > 0 ? 50 : null;
     const emptyAvg = emptyAssessments.length > 0 ? 50 : null;
 

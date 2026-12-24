@@ -313,13 +313,13 @@ describe("DELETE /api/projects/[projectId]/materials/[materialId] — Production
       },
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     const result = await deleteMaterial({
       projectId: validProjectId,
       materialId: validMaterialId,
       userId: authenticatedUserId,
-      supabase: mockDb as any,
-      adminSupabase: mockAdmin as any,
+      supabase: mockDb as unknown as Parameters<typeof deleteMaterial>[0]["supabase"],
+      adminSupabase: mockAdmin as unknown as Parameters<typeof deleteMaterial>[0]["adminSupabase"],
     });
 
     expect(result.success).toBe(true);
@@ -385,13 +385,13 @@ describe("DELETE /api/projects/[projectId]/materials/[materialId] — Production
       },
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     const result = await deleteMaterial({
       projectId: validProjectId,
       materialId: validMaterialId,
       userId: authenticatedUserId,
-      supabase: mockDb as any,
-      adminSupabase: mockAdmin as any,
+      supabase: mockDb as unknown as Parameters<typeof deleteMaterial>[0]["supabase"],
+      adminSupabase: mockAdmin as unknown as Parameters<typeof deleteMaterial>[0]["adminSupabase"],
     });
 
     expect(result.success).toBe(true);

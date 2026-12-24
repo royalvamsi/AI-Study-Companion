@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const mockInngestSend = vi.fn();
 vi.mock("@/inngest/client", () => ({
   inngest: {
-    send: (...args: any[]) => mockInngestSend(...args),
+    send: (...args: unknown[]) => mockInngestSend(...args),
   },
 }));
 
@@ -17,16 +17,18 @@ vi.mock("@/lib/activity/events", () => ({
     MATERIAL_READY: "MATERIAL_READY",
     MATERIAL_FAILED: "MATERIAL_FAILED",
   },
-  emitActivityEvent: (...args: any[]) => mockEmitActivityEvent(...args),
+  emitActivityEvent: (...args: unknown[]) => mockEmitActivityEvent(...args),
 }));
 
 // Mock Supabase clients
 let mockUser: { id: string } | null = { id: "user_test_abc" };
 let mockProject: { id: string } | null = { id: "550e8400-e29b-41d4-a716-446655440000" };
-let mockExistingMaterial: any = null;
-let mockReferencingMaterial: any = undefined;
+type MockRow = Record<string, unknown>;
+type MockRows = MockRow | MockRow[] | null | undefined;
+let mockExistingMaterial: MockRows = null;
+let mockReferencingMaterial: MockRows = undefined;
 
-const matchMaterial = (item: any, filters: Record<string, any>) => {
+const matchMaterial = (item: MockRow, filters: Record<string, unknown>) => {
   if (!item) return false;
   if (filters.id && item.id && filters.id !== item.id) return false;
   if (filters.file_path && item.file_path && filters.file_path !== item.file_path) return false;
@@ -35,7 +37,7 @@ const matchMaterial = (item: any, filters: Record<string, any>) => {
   return true;
 };
 
-const findMatchingMaterial = (target: any, filters: Record<string, any>) => {
+const findMatchingMaterial = (target: MockRows, filters: Record<string, unknown>) => {
   if (!target) return null;
   if (Array.isArray(target)) {
     return target.find((item) => matchMaterial(item, filters)) || null;
@@ -87,10 +89,10 @@ vi.mock("@/lib/supabase/server", () => ({
           insert: mockInsert,
           update: mockUpdate,
           select: vi.fn().mockImplementation(() => {
-            const filters: Record<string, any> = {};
-            const builder: any = {
+            const filters: Record<string, unknown> = {};
+            const builder = {
           insert: mockInsert, update: mockUpdate,
-              eq: vi.fn().mockImplementation((col: string, val: any) => {
+              eq: vi.fn().mockImplementation((col: string, val: unknown) => {
                 filters[col] = val;
                 return builder;
               }),
@@ -125,11 +127,11 @@ vi.mock("@/lib/supabase/admin", () => ({
     rpc: vi.fn().mockResolvedValue({data:true,error:null}),
     from: vi.fn().mockImplementation((table: string) => {
       if (table === "materials") {
-        const filters: Record<string, any> = {};
-        const builder: any = {
+        const filters: Record<string, unknown> = {};
+        const builder = {
           insert: mockInsert, update: mockUpdate,
           select: vi.fn().mockImplementation(() => builder),
-          eq: vi.fn().mockImplementation((col: string, val: any) => {
+          eq: vi.fn().mockImplementation((col: string, val: unknown) => {
             filters[col] = val;
             return builder;
           }),

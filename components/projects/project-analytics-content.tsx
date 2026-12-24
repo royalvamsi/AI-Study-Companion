@@ -7,7 +7,6 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import {
-  BarChart3,
   TrendingUp,
   TrendingDown,
   Minus,
@@ -15,12 +14,9 @@ import {
   ClipboardCheck,
   Brain,
   Clock,
-  CheckCircle2,
-  AlertTriangle,
   ArrowLeft,
   DollarSign,
   Activity,
-  Layers,
   Cpu,
 } from "lucide-react";
 import {
@@ -33,7 +29,6 @@ import {
   CartesianGrid,
   BarChart,
   Bar,
-  Cell,
 } from "recharts";
 import type { ProjectAnalyticsData } from "@/lib/learning/project-analytics";
 
@@ -245,7 +240,7 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
                         color: "#171717",
                         boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
                       }}
-                      formatter={(val: any) => [`${val}%`, "Score"]}
+                      formatter={(val) => [`${val}%`, "Score"]}
                     />
                     <Line
                       type="monotone"

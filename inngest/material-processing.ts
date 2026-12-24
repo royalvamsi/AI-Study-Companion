@@ -202,7 +202,7 @@ export async function executeProcessMaterialStep1({
   projectId,
   userId,
   fileName,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   supabase,
 }: {
   materialId: string;

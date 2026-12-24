@@ -1,16 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import {
-  Shield,
   Users,
   FolderKanban,
   FileText,
@@ -19,15 +17,12 @@ import {
   DollarSign,
   Activity,
   CheckCircle,
-  AlertCircle,
-  Clock,
   Cpu,
   Sparkles,
   Server,
   Layers,
   ArrowRight,
   TrendingUp,
-  AlertTriangle,
   Filter,
   Eye,
   RefreshCw,
@@ -38,7 +33,7 @@ import type { AdminPlatformStats } from "@/lib/admin/admin-queries";
 
 interface AdminContentProps {
   stats: AdminPlatformStats;
-  filteredActivity: any[];
+  filteredActivity: Array<{ id: string; userId: string; projectId: string | null; eventType: string; payload: import("@/types/database").Json; createdAt: string }>;
   totalFilteredActivity: number;
   currentFilters: {
     userId?: string;
@@ -81,20 +76,9 @@ export function AdminContent({
     "background",
     "system-health",
   ];
-  const [activeTab, setActiveTab] = useState(
-    tabParam && validTabs.includes(tabParam) ? tabParam : "overview"
-  );
-
-  useEffect(() => {
-    if (tabParam && validTabs.includes(tabParam)) {
-      setActiveTab(tabParam);
-    } else if (!tabParam) {
-      setActiveTab("overview");
-    }
-  }, [tabParam]);
+  const activeTab = tabParam && validTabs.includes(tabParam) ? tabParam : "overview";
 
   function handleTabChange(value: string) {
-    setActiveTab(value);
     const params = new URLSearchParams(searchParams.toString());
     params.set("tab", value);
     router.push(`/admin?${params.toString()}`, { scroll: false });

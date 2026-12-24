@@ -83,7 +83,7 @@ export async function getPersistentLearningContext(
   );
 
   // 3. Fetch Recent Assessment Scores
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const { data: assessmentRows, error: assessmentRowsError } = await supabase.from("assessments")
     .select("score, completed_at")
     .eq("project_id", projectId)
@@ -93,7 +93,7 @@ export async function getPersistentLearningContext(
     .limit(3);
     if (assessmentRowsError) throw assessmentRowsError;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const recentQuizScores = (assessmentRows ?? []).flatMap(a => a.score === null ? [] : [a.score]);
 
   // 4. Compose structured, bounded context for the Tutor prompt

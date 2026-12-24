@@ -5,7 +5,7 @@ import * as dotenv from "dotenv";
 const envConfig = dotenv.parse(fs.readFileSync(".env.local"));
 Object.assign(process.env, envConfig);
 
-import { getAdminPlatformOverview, getAdminUserDetail, verifyAdminStatus } from "../lib/admin/admin-queries";
+import { getAdminPlatformOverview, getAdminUserDetail } from "../lib/admin/admin-queries";
 
 async function main() {
   console.log("=== PRD SECTION 16: LIVE DATABASE VERIFICATION & EVIDENCE ===\n");
@@ -78,7 +78,7 @@ async function main() {
   // 3. User Inspection (Section C)
   console.log("\n--- 3. User Inspection Detail ---");
   if (firstProject) {
-    const activeUser = await (createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!).from("projects") as any)
+    const activeUser = await (createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!).from("projects"))
       .select("user_id")
       .eq("id", firstProject.id)
       .single();

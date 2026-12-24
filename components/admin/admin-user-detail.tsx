@@ -3,15 +3,11 @@
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import {
   Shield,
-  User,
   FolderKanban,
-  FileText,
   ClipboardCheck,
   Bot,
   DollarSign,
@@ -19,10 +15,7 @@ import {
   Layers,
   ArrowLeft,
   TrendingUp,
-  AlertTriangle,
-  Clock,
   Sparkles,
-  Calendar,
   CheckCircle,
 } from "lucide-react";
 
@@ -54,7 +47,7 @@ interface AdminUserDetailProps {
       id: string;
       project_id?: string | null;
       event_type: string;
-      payload?: any;
+      payload?: import("@/types/database").Json;
       created_at: string;
     }>;
     assessments: Array<{
@@ -71,7 +64,7 @@ interface AdminUserDetailProps {
       concept_id: string;
       project_id: string;
       mastery_score: number | null;
-      trend: string;
+      trend: string | null;
       assessment_count: number;
       concepts?: { name: string } | null;
       projects?: { name: string } | null;
@@ -80,9 +73,9 @@ interface AdminUserDetailProps {
       id: string;
       project_id: string;
       concept_id?: string | null;
-      priority: number;
+      priority: "HIGH" | "MEDIUM" | "LOW";
       action_type: string;
-      reasoning: string;
+      reasoning: string | null;
       status?: string | null;
       created_at: string;
       projects?: { name: string } | null;

@@ -65,7 +65,7 @@ export async function getGlobalAnalytics(userId: string): Promise<GlobalAnalytic
   const supabase = createAdminClient();
 
   // 1. Fetch all user projects
-  const { data: projectsRaw } = await (supabase.from("projects") as any)
+  const { data: projectsRaw } = await supabase.from("projects")
     .select("id, name, created_at, updated_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
@@ -82,27 +82,27 @@ export async function getGlobalAnalytics(userId: string): Promise<GlobalAnalytic
   }
 
   // 2. Fetch cross-project activity events
-  const { data: eventsRaw } = await (supabase.from("activity_events") as any)
+  const { data: eventsRaw } = await supabase.from("activity_events")
     .select("id, project_id, event_type, payload, created_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(40);
 
   const eventCountsByType: Record<string, number> = {};
-  const recentEvents: GlobalActivityEvent[] = ((eventsRaw || []) as any[]).map((e) => {
+  const recentEvents: GlobalActivityEvent[] = ((eventsRaw || [])).map((e) => {
     eventCountsByType[e.event_type] = (eventCountsByType[e.event_type] || 0) + 1;
     return {
       id: e.id,
       projectId: e.project_id,
       projectName: e.project_id ? projectMap.get(e.project_id) || "Unknown Project" : undefined,
       eventType: e.event_type,
-      payload: e.payload,
+      payload: e.payload && typeof e.payload === "object" && !Array.isArray(e.payload) ? e.payload : null,
       createdAt: e.created_at,
     };
   });
 
   // 3. Fetch user concept mastery across all projects
-  const { data: masteryRaw } = await (supabase.from("concept_mastery") as any)
+  const { data: masteryRaw } = await supabase.from("concept_mastery")
     .select("project_id, concept_id, mastery_score, trend, assessment_count")
     .eq("user_id", userId);
 
@@ -128,7 +128,7 @@ export async function getGlobalAnalytics(userId: string): Promise<GlobalAnalytic
       : 0;
 
   // 4. Fetch assessments across all projects
-  const { data: assessmentsRaw } = await (supabase.from("assessments") as any)
+  const { data: assessmentsRaw } = await supabase.from("assessments")
     .select("id, project_id, score, question_count, status, completed_at, started_at")
     .eq("user_id", userId)
     .eq("status", "completed")

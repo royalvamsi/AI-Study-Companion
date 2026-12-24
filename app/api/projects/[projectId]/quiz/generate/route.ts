@@ -43,8 +43,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
     }
 
     // Verify project access
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: project } = await (supabase.from("projects") as any)
+     
+    const { data: project } = await supabase.from("projects")
       .select("id, name")
       .eq("id", projectId)
       .eq("user_id", user.id)
@@ -65,8 +65,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
     const { questionCount, materialId } = input.data;
     const focusConceptId = input.data.focusConceptId ?? undefined;
     // ── 1. Resolve Target Study Material ──────────────────────────────────────
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: materialsRaw, error: materialsRawError } = await (supabase.from("materials") as any)
+     
+    const { data: materialsRaw, error: materialsRawError } = await supabase.from("materials")
       .select("id, file_name, status, page_count")
       .eq("project_id", projectId)
       .eq("status", "ready")
@@ -98,8 +98,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
     if (limited) return limited;
     const admin = createAdminClient();
     // ── 2. Scope Concepts to the Chosen Material ──────────────────────────────
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: conceptsRaw, error: conceptsRawError } = await (supabase.from("concepts") as any)
+     
+    const { data: conceptsRaw, error: conceptsRawError } = await supabase.from("concepts")
       .select("id, name, description, source_material_id")
       .eq("project_id", projectId);
     if (conceptsRawError) throw conceptsRawError;
@@ -123,8 +123,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
     }
     // ── 3. Load All 7 PRD Signals for Adaptive Selection ───────────────────
     // Signal 1 & 7: Mastery, Trends, Staleness, and Lifetime Assessment Count
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: masteryRaw, error: masteryRawError } = await (supabase.from("concept_mastery") as any)
+     
+    const { data: masteryRaw, error: masteryRawError } = await supabase.from("concept_mastery")
       .select("concept_id, mastery_score, trend, last_assessed_at, assessment_count")
       .eq("project_id", projectId)
       .eq("user_id", user.id);
@@ -150,8 +150,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
     }
 
     // Signal 2: Recorded Mistakes
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: mistakesRaw, error: mistakesRawError } = await (supabase.from("mistakes") as any)
+     
+    const { data: mistakesRaw, error: mistakesRawError } = await supabase.from("mistakes")
       .select("concept_id, occurrence_count")
       .eq("project_id", projectId)
       .eq("user_id", user.id);
@@ -163,7 +163,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
     }
 
     // Signal 3 & 5: Recent Assessments & Question History
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     const { data: recentAssessmentsRaw, error: recentAssessmentsRawError } = await supabase
       .from("assessments")
       .select("id, completed_at")
@@ -174,14 +174,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
       .limit(3);
     if (recentAssessmentsRawError) throw recentAssessmentsRawError;
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     const recentAssessmentIds = (recentAssessmentsRaw ?? []).map((a) => a.id);
     const latestAssessmentId = recentAssessmentIds[0] ?? null;
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let recentQuestionsRaw: any[] = [];
+     
+    let recentQuestionsRaw: Array<Pick<import("@/types/database").Database["public"]["Tables"]["assessment_questions"]["Row"], "assessment_id" | "concept_id" | "question_text" | "score" | "is_correct" | "created_at">> = [];
     if (recentAssessmentIds.length > 0) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       const { data: qData, error: qDataError } = await admin
         .from("assessment_questions")
         .select("assessment_id, concept_id, question_text, score, is_correct, created_at")
@@ -215,9 +215,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
 
     // Signal 6: Recent Learning Activity
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     const { data: activityRaw, error: activityRawError } = await (
-      supabase.from("activity_events") as any
+      supabase.from("activity_events")
     )
       .select("event_type, payload")
       .eq("project_id", projectId)
@@ -226,9 +226,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
     if (activityRawError) throw activityRawError;
 
     const activityMap = new Map<string, number>();
-    for (const ev of (activityRaw ?? []) as Array<{ event_type: string; payload: any }>) {
-      const cid = ev.payload?.concept_id || ev.payload?.conceptId;
-      if (cid) {
+    for (const ev of (activityRaw ?? [])) {
+      if (!ev.payload || typeof ev.payload !== "object" || Array.isArray(ev.payload)) continue;
+      const cid = ev.payload.concept_id || ev.payload.conceptId;
+      if (typeof cid === "string" && cid) {
         activityMap.set(cid, (activityMap.get(cid) ?? 0) + 1);
       }
     }
@@ -246,7 +247,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
     });
 
     // ── 5. Retrieve Material Chunks (Strictly Scoped to Target Material) ─────
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     const { data: chunksRaw, error: chunksRawError } = await admin.rpc("quiz_evidence", {
       p_project: projectId,
       p_material: targetMaterial.id,

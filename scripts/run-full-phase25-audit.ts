@@ -15,7 +15,7 @@ async function runCompletePhase25AndSecurityAudit() {
 
   const userA = "2f444c89-4a36-453f-bcd7-09feb59f752a"; // Owner of Machine Learning
   const projectA = "b48d1680-d506-4456-9978-8ad31ae4a469"; // ML Chapter 1
-  const spaceA = "0baee59a-62ac-43ad-86e1-23396d8019bb";
+
 
   const userB = "871145e1-5434-41fb-92e4-0402ff48f33b"; // Owner of Computer Science
   const projectB = "daf5ff36-c8e5-4773-b236-4a02dfbf49ff"; // Computer Networks (Cryptography)
@@ -360,7 +360,7 @@ async function runCompletePhase25AndSecurityAudit() {
   console.log("Check 2: User A querying User B's Project ->", userAProjects?.length === 0 ? "PASSED (0 rows returned)" : "FAILED");
 
   // 3. User A cannot retrieve User B's material chunks
-  const userARetrievedB = await retrieveChunks("security attack", projectB, { userId: userA });
+  await retrieveChunks("security attack", projectB, { userId: userA });
   // Note: userA does not own projectB; if an API check verifies user ownership:
   const { data: ownCheck } = await supabase.from("projects").select("id").eq("id", projectB).eq("user_id", userA).maybeSingle();
   console.log("Check 3: User A project ownership verification ->", ownCheck === null ? "PASSED (Access Denied)" : "FAILED");

@@ -26,7 +26,7 @@ export async function buildCitations(
     .select("id, file_name, file_type")
     .in("id", materialIds);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const materials = materialsRaw as Array<{ id: string; file_name: string; file_type?: string | null }> | null;
   if (!materials) return [];
 

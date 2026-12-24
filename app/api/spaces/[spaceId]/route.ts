@@ -41,8 +41,8 @@ export async function DELETE(
     }
 
     // 3. Verify existence and ownership
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: space, error: fetchError } = await (supabase.from("spaces") as any)
+     
+    const { data: space, error: fetchError } = await supabase.from("spaces")
       .select("id, name, user_id")
       .eq("id", cleanSpaceId)
       .maybeSingle();
@@ -70,7 +70,7 @@ export async function DELETE(
     }
 
     // Cascading material deletes enqueue cleanup in the same transaction.
-    const { error: deleteError } = await (supabase.from("spaces") as any)
+    const { error: deleteError } = await supabase.from("spaces")
       .delete()
       .eq("id", cleanSpaceId)
       .eq("user_id", user.id);
