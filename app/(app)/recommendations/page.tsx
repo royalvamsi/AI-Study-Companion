@@ -1,15 +1,23 @@
 import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { RecommendationsContent } from "@/components/recommendations/recommendations-content";
-import { buildRecommendations, syncRecommendations } from "@/lib/learning/recommendations";
+import {
+  buildRecommendations,
+  syncRecommendations,
+} from "@/lib/learning/recommendations";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "AI Study Recommendations — AI Study Companion",
-  description: "Personalized, AI-generated study recommendations to boost your mastery.",
+  description:
+    "Personalized, AI-generated study recommendations to boost your mastery.",
 };
 
-export default async function RecommendationsPage() {
+export default async function RecommendationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ projectId?: string }>;
+}) {
   const supabase = await createServerClient();
 
   const {
@@ -45,7 +53,7 @@ export default async function RecommendationsPage() {
       created_at,
       projects (id, name),
       concepts (id, name)
-    `
+    `,
     )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
@@ -53,7 +61,7 @@ export default async function RecommendationsPage() {
   let recommendations = existingRecs ?? [];
 
   // If no recommendations exist yet but user has projects, generate them deterministically
-  const projectList = (projects) ?? [];
+  const projectList = projects ?? [];
   if (recommendations.length === 0 && projectList.length > 0) {
     for (const p of projectList) {
       const recs = await buildRecommendations(p.id, user.id);
@@ -79,7 +87,7 @@ export default async function RecommendationsPage() {
         created_at,
         projects (id, name),
         concepts (id, name)
-      `
+      `,
       )
       .eq("user_id", user.id)
       .order("created_at", { ascending: false });
@@ -87,8 +95,13 @@ export default async function RecommendationsPage() {
     recommendations = reloaded ?? [];
   }
 
+  const requested = (await searchParams).projectId;
+  const initialProject =
+    projects?.find((p: { id: string }) => p.id === requested)?.id ?? "ALL";
   return (
     <RecommendationsContent
+      initialProject={initialProject}
+      key={initialProject}
       initialRecommendations={recommendations ?? []}
       projects={projects ?? []}
       userId={user.id}

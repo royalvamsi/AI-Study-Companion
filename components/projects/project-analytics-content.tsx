@@ -1,7 +1,14 @@
 "use client";
+import { ProjectTabs } from "@/components/study/workspace";
 
 import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
@@ -37,39 +44,91 @@ interface ProjectAnalyticsContentProps {
 }
 
 const eventTypeLabels: Record<string, { label: string; color: string }> = {
-  PROJECT_CREATED: { label: "Project Created", color: "bg-stone-100 text-stone-700 border-stone-200" },
-  MATERIAL_UPLOADED: { label: "Material Uploaded", color: "bg-stone-100 text-stone-700 border-stone-200" },
-  MATERIAL_PROCESSING: { label: "Processing", color: "bg-amber-50 text-amber-700 border-amber-200" },
-  MATERIAL_READY: { label: "Material Ready", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  MATERIAL_FAILED: { label: "Material Failed", color: "bg-rose-50 text-rose-700 border-rose-200" },
-  CONVERSATION_STARTED: { label: "Tutor Session", color: "bg-stone-100 text-stone-700 border-stone-200" },
-  TUTOR_MESSAGE: { label: "Tutor Query", color: "bg-amber-50 text-amber-700 border-amber-200" },
-  QUIZ_STARTED: { label: "Quiz Started", color: "bg-stone-100 text-stone-700 border-stone-200" },
-  QUESTION_ANSWERED: { label: "Question Answered", color: "bg-stone-100 text-stone-700 border-stone-200" },
-  ASSESSMENT_COMPLETED: { label: "Quiz Completed", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  QUIZ_COMPLETED: { label: "Quiz Completed", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  MASTERY_UPDATED: { label: "Mastery Updated", color: "bg-amber-50 text-amber-700 border-amber-200" },
-  RECOMMENDATION_CREATED: { label: "Recommendation", color: "bg-stone-100 text-stone-700 border-stone-200" },
-  RECOMMENDATION_DISMISSED: { label: "Dismissed Rec", color: "bg-stone-100 text-stone-600 border-stone-200" },
-  MISTAKE_RECORDED: { label: "Mistake Noted", color: "bg-rose-50 text-rose-700 border-rose-200" },
+  PROJECT_CREATED: {
+    label: "Project Created",
+    color: "bg-stone-100 text-stone-700 border-stone-200",
+  },
+  MATERIAL_UPLOADED: {
+    label: "Material Uploaded",
+    color: "bg-stone-100 text-stone-700 border-stone-200",
+  },
+  MATERIAL_PROCESSING: {
+    label: "Processing",
+    color: "bg-amber-50 text-amber-700 border-amber-200",
+  },
+  MATERIAL_READY: {
+    label: "Material Ready",
+    color: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  },
+  MATERIAL_FAILED: {
+    label: "Material Failed",
+    color: "bg-rose-50 text-rose-700 border-rose-200",
+  },
+  CONVERSATION_STARTED: {
+    label: "Tutor Session",
+    color: "bg-stone-100 text-stone-700 border-stone-200",
+  },
+  TUTOR_MESSAGE: {
+    label: "Tutor Query",
+    color: "bg-amber-50 text-amber-700 border-amber-200",
+  },
+  QUIZ_STARTED: {
+    label: "Quiz Started",
+    color: "bg-stone-100 text-stone-700 border-stone-200",
+  },
+  QUESTION_ANSWERED: {
+    label: "Question Answered",
+    color: "bg-stone-100 text-stone-700 border-stone-200",
+  },
+  ASSESSMENT_COMPLETED: {
+    label: "Quiz Completed",
+    color: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  },
+  QUIZ_COMPLETED: {
+    label: "Quiz Completed",
+    color: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  },
+  MASTERY_UPDATED: {
+    label: "Mastery Updated",
+    color: "bg-amber-50 text-amber-700 border-amber-200",
+  },
+  RECOMMENDATION_CREATED: {
+    label: "Recommendation",
+    color: "bg-stone-100 text-stone-700 border-stone-200",
+  },
+  RECOMMENDATION_DISMISSED: {
+    label: "Dismissed Rec",
+    color: "bg-stone-100 text-stone-600 border-stone-200",
+  },
+  MISTAKE_RECORDED: {
+    label: "Mistake Noted",
+    color: "bg-rose-50 text-rose-700 border-rose-200",
+  },
 };
 
-export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) {
+export function ProjectAnalyticsContent({
+  data,
+}: ProjectAnalyticsContentProps) {
   const { project, activity, assessments, growth, aiUsage } = data;
 
   // Format score trend for chart
   const scoreChartData = assessments.scoreTrend.map((a, idx) => ({
     name: `Quiz ${idx + 1}`,
     score: a.score,
-    date: new Date(a.completedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+    date: new Date(a.completedAt).toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+    }),
   }));
 
   // Format AI feature chart data
-  const featureChartData = Object.entries(aiUsage.callsByFeature).map(([feature, count]) => ({
-    feature: feature.replace(/_/g, " "),
-    count,
-    cost: aiUsage.costByFeature[feature] || 0,
-  }));
+  const featureChartData = Object.entries(aiUsage.callsByFeature).map(
+    ([feature, count]) => ({
+      feature: feature.replace(/_/g, " "),
+      count,
+      cost: aiUsage.costByFeature[feature] || 0,
+    }),
+  );
 
   const allConcepts = [
     ...growth.improving,
@@ -80,7 +139,9 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
   const avgMastery =
     allConcepts.length > 0
       ? Math.round(
-          (allConcepts.reduce((sum, c) => sum + c.currentScore, 0) / allConcepts.length) * 10
+          (allConcepts.reduce((sum, c) => sum + c.currentScore, 0) /
+            allConcepts.length) *
+            10,
         ) / 10
       : 0;
 
@@ -136,7 +197,7 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
         </div>
       </div>
 
-      {/* Overview KPI Cards */}
+      <ProjectTabs id={project.id} active="Analytics" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Assessment Average */}
         <Card className="border-black/10 bg-white shadow-sm rounded-xl">
@@ -146,11 +207,15 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
               <ClipboardCheck className="h-4 w-4 text-emerald-600" />
             </CardDescription>
             <CardTitle className="font-serif text-3xl font-normal text-[#171717] mt-1">
-              {assessments.totalCompleted > 0 ? `${assessments.averageScore}%` : "—"}
+              {assessments.totalCompleted > 0
+                ? `${assessments.averageScore}%`
+                : "—"}
             </CardTitle>
           </CardHeader>
           <CardContent className="p-5 pt-0 text-xs text-neutral-500">
-            {assessments.totalCompleted} completed {assessments.totalCompleted === 1 ? "quiz" : "quizzes"} (High: {assessments.highestScore}%, Low: {assessments.lowestScore}%)
+            {assessments.totalCompleted} completed{" "}
+            {assessments.totalCompleted === 1 ? "quiz" : "quizzes"} (High:{" "}
+            {assessments.highestScore}%, Low: {assessments.lowestScore}%)
           </CardContent>
         </Card>
 
@@ -166,9 +231,13 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
             </CardTitle>
           </CardHeader>
           <CardContent className="p-5 pt-0 text-xs text-neutral-500 flex items-center gap-2">
-            <span className="text-emerald-600 font-medium">{growth.improving.length} improving</span>
+            <span className="text-emerald-600 font-medium">
+              {growth.improving.length} improving
+            </span>
             <span>•</span>
-            <span className="text-rose-600 font-medium">{growth.needsAttention.length} needs attention</span>
+            <span className="text-rose-600 font-medium">
+              {growth.needsAttention.length} needs attention
+            </span>
           </CardContent>
         </Card>
 
@@ -184,7 +253,8 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
             </CardTitle>
           </CardHeader>
           <CardContent className="p-5 pt-0 text-xs text-neutral-500">
-            {aiUsage.successRate}% success rate • {aiUsage.averageLatencyMs}ms latency
+            {aiUsage.successRate}% success rate • {aiUsage.averageLatencyMs}ms
+            latency
           </CardContent>
         </Card>
 
@@ -215,7 +285,10 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
                 <ClipboardCheck className="h-4 w-4 text-emerald-600" />
                 Assessment Progression
               </span>
-              <Badge variant="outline" className="border-black/10 bg-[#F5F3EE] text-neutral-600 text-xs font-sans">
+              <Badge
+                variant="outline"
+                className="border-black/10 bg-[#F5F3EE] text-neutral-600 text-xs font-sans"
+              >
                 {assessments.totalCompleted} attempts
               </Badge>
             </CardTitle>
@@ -227,10 +300,23 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
             {scoreChartData.length > 0 ? (
               <div className="h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={scoreChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <LineChart
+                    data={scoreChartData}
+                    margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                    <XAxis dataKey="name" stroke="#737373" fontSize={11} tickLine={false} />
-                    <YAxis stroke="#737373" fontSize={11} domain={[0, 100]} tickLine={false} />
+                    <XAxis
+                      dataKey="name"
+                      stroke="#737373"
+                      fontSize={11}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      stroke="#737373"
+                      fontSize={11}
+                      domain={[0, 100]}
+                      tickLine={false}
+                    />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: "#FFFFFF",
@@ -270,7 +356,10 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
                 <Brain className="h-4 w-4 text-[#E85D24]" />
                 Concept Mastery Breakdown
               </span>
-              <Badge variant="outline" className="border-black/10 bg-[#F5F3EE] text-neutral-600 text-xs font-sans">
+              <Badge
+                variant="outline"
+                className="border-black/10 bg-[#F5F3EE] text-neutral-600 text-xs font-sans"
+              >
                 {allConcepts.length} concepts
               </Badge>
             </CardTitle>
@@ -298,8 +387,12 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
                           {c.conceptName}
                         </span>
                         <div className="flex items-center gap-2">
-                          <span className="text-neutral-400 text-[11px]">{trendIcon}</span>
-                          <span className="text-[#171717] font-semibold">{c.currentScore}%</span>
+                          <span className="text-neutral-400 text-[11px]">
+                            {trendIcon}
+                          </span>
+                          <span className="text-[#171717] font-semibold">
+                            {c.currentScore}%
+                          </span>
                         </div>
                       </div>
                       <Progress
@@ -330,7 +423,10 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
                 <Sparkles className="h-4 w-4 text-amber-600" />
                 AI Feature Consumption
               </span>
-              <Badge variant="outline" className="border-black/10 bg-[#F5F3EE] text-neutral-600 text-xs font-sans">
+              <Badge
+                variant="outline"
+                className="border-black/10 bg-[#F5F3EE] text-neutral-600 text-xs font-sans"
+              >
                 Telemetry
               </Badge>
             </CardTitle>
@@ -343,9 +439,17 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
               <div className="space-y-3">
                 <div className="h-44 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={featureChartData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+                    <BarChart
+                      data={featureChartData}
+                      margin={{ top: 5, right: 10, left: -20, bottom: 0 }}
+                    >
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-                      <XAxis dataKey="feature" stroke="#737373" fontSize={11} tickLine={false} />
+                      <XAxis
+                        dataKey="feature"
+                        stroke="#737373"
+                        fontSize={11}
+                        tickLine={false}
+                      />
                       <YAxis stroke="#737373" fontSize={11} tickLine={false} />
                       <Tooltip
                         contentStyle={{
@@ -357,18 +461,26 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
                           boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
                         }}
                       />
-                      <Bar dataKey="count" fill="#171717" radius={[4, 4, 0, 0]} />
+                      <Bar
+                        dataKey="count"
+                        fill="#171717"
+                        radius={[4, 4, 0, 0]}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-black/5 text-xs">
                   <div>
                     <span className="text-neutral-500">Successful calls:</span>{" "}
-                    <span className="text-emerald-600 font-medium">{aiUsage.successCount}</span>
+                    <span className="text-emerald-600 font-medium">
+                      {aiUsage.successCount}
+                    </span>
                   </div>
                   <div>
                     <span className="text-neutral-500">Error count:</span>{" "}
-                    <span className="text-rose-600 font-medium">{aiUsage.errorCount}</span>
+                    <span className="text-rose-600 font-medium">
+                      {aiUsage.errorCount}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -389,7 +501,10 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
                 <Activity className="h-4 w-4 text-[#E85D24]" />
                 Recent Project Activity
               </span>
-              <Badge variant="outline" className="border-black/10 bg-[#F5F3EE] text-neutral-600 text-xs font-sans">
+              <Badge
+                variant="outline"
+                className="border-black/10 bg-[#F5F3EE] text-neutral-600 text-xs font-sans"
+              >
                 {activity.totalEvents} events
               </Badge>
             </CardTitle>
@@ -405,12 +520,15 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
                     label: ev.eventType.replace(/_/g, " "),
                     color: "bg-stone-100 text-stone-700 border-stone-200",
                   };
-                  const timeStr = new Date(ev.createdAt).toLocaleString(undefined, {
-                    month: "short",
-                    day: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  });
+                  const timeStr = new Date(ev.createdAt).toLocaleString(
+                    undefined,
+                    {
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    },
+                  );
 
                   return (
                     <div
@@ -418,14 +536,21 @@ export function ProjectAnalyticsContent({ data }: ProjectAnalyticsContentProps) 
                       className="flex items-center justify-between py-2 px-3 rounded-lg bg-[#F5F3EE] border border-black/5 text-xs"
                     >
                       <div className="flex items-center gap-2 truncate max-w-[240px]">
-                        <Badge variant="outline" className={`text-[10px] px-1.5 py-0 shrink-0 ${cfg.color}`}>
+                        <Badge
+                          variant="outline"
+                          className={`text-[10px] px-1.5 py-0 shrink-0 ${cfg.color}`}
+                        >
                           {cfg.label}
                         </Badge>
                         {typeof ev.payload?.fileName === "string" && (
-                          <span className="text-[#171717] truncate">{ev.payload.fileName}</span>
+                          <span className="text-[#171717] truncate">
+                            {ev.payload.fileName}
+                          </span>
                         )}
                         {typeof ev.payload?.actionType === "string" && (
-                          <span className="text-neutral-500 truncate">{ev.payload.actionType}</span>
+                          <span className="text-neutral-500 truncate">
+                            {ev.payload.actionType}
+                          </span>
                         )}
                       </div>
                       <span className="text-[11px] text-neutral-400 shrink-0 flex items-center gap-1">

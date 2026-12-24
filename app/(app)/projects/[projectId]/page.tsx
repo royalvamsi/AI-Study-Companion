@@ -24,7 +24,9 @@ export async function generateMetadata({
 
 export default async function ProjectDetailPage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ tab?: string }>;
   params: Promise<{ projectId: string }>;
 }) {
   const { projectId } = await params;
@@ -46,7 +48,9 @@ export default async function ProjectDetailPage({
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: materials } = await (supabase.from("materials") as any)
-    .select("id, file_name, file_type, status, page_count, error_message, created_at")
+    .select(
+      "id, file_name, file_type, status, page_count, error_message, created_at",
+    )
     .eq("project_id", projectId)
     .order("created_at", { ascending: false });
 
@@ -63,8 +67,33 @@ export default async function ProjectDetailPage({
     .eq("project_id", projectId)
     .eq("user_id", user.id);
 
+  const tab = (await searchParams).tab;
+  const [activity, attempts, space] = await Promise.all([
+    supabase
+      .from("activity_events")
+      .select("id,event_type,created_at")
+      .eq("project_id", projectId)
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(4),
+    supabase
+      .from("assessments")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("project_id", projectId),
+    supabase
+      .from("spaces")
+      .select("name")
+      .eq("user_id", user.id)
+      .eq("id", project.space_id)
+      .maybeSingle(),
+  ]);
   return (
     <ProjectDetailContent
+      tab={tab === "mastery" || tab === "materials" ? tab : "overview"}
+      events={activity.data ?? []}
+      attempts={attempts.count ?? 0}
+      spaceName={space.data?.name}
       project={project}
       materials={materials ?? []}
       concepts={concepts ?? []}

@@ -1,4 +1,5 @@
 "use client";
+import { ProjectTabs } from "@/components/study/workspace";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -34,18 +35,22 @@ interface RecommendationItem {
 }
 
 interface RecommendationsContentProps {
+  initialProject?: string;
   initialRecommendations: RecommendationItem[];
   projects: { id: string; name: string }[];
   userId: string;
 }
 
 export function RecommendationsContent({
+  initialProject = "ALL",
   initialRecommendations,
   projects,
 }: RecommendationsContentProps) {
-  const [recommendations, setRecommendations] =
-    useState<RecommendationItem[]>(initialRecommendations);
-  const [selectedProject, setSelectedProject] = useState<string>("ALL");
+  const [recommendations, setRecommendations] = useState<RecommendationItem[]>(
+    initialRecommendations,
+  );
+  const [selectedProject, setSelectedProject] =
+    useState<string>(initialProject);
   const [selectedPriority, setSelectedPriority] = useState<string>("ALL");
   const [showDismissed, setShowDismissed] = useState<boolean>(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -61,14 +66,19 @@ export function RecommendationsContent({
     setRecommendations((prev) =>
       prev.map((r) =>
         r.id === recId
-          ? { ...r, is_dismissed: nextState, status: nextStatus, updated_at: now }
-          : r
-      )
+          ? {
+              ...r,
+              is_dismissed: nextState,
+              status: nextStatus,
+              updated_at: now,
+            }
+          : r,
+      ),
     );
 
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const {error} = await (supabase as any)
+      const { error } = await (supabase as any)
         .from("recommendations")
         .update({
           is_dismissed: nextState,
@@ -82,8 +92,8 @@ export function RecommendationsContent({
       // Revert on error
       setRecommendations((prev) =>
         prev.map((r) =>
-          r.id === recId ? { ...r, is_dismissed: currentDismissed } : r
-        )
+          r.id === recId ? { ...r, is_dismissed: currentDismissed } : r,
+        ),
       );
     } finally {
       setUpdatingId(null);
@@ -125,7 +135,9 @@ export function RecommendationsContent({
         ]}
       />
 
-      {/* Header */}
+      {selectedProject !== "ALL" && (
+        <ProjectTabs id={selectedProject} active="Recommendations" />
+      )}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b hairline">
         <div>
           <div className="flex items-center gap-2 mb-2.5">
@@ -138,7 +150,8 @@ export function RecommendationsContent({
             Study Recommendations
           </h1>
           <p className="text-sm text-neutral-600 mt-2 max-w-2xl leading-relaxed font-sans">
-            Actionable next steps generated from your concept mastery and quiz evaluations.
+            Actionable next steps generated from your concept mastery and quiz
+            evaluations.
           </p>
         </div>
 
@@ -157,7 +170,8 @@ export function RecommendationsContent({
             {showDismissed ? (
               <>
                 <CheckCircle2 className="h-3.5 w-3.5 mr-1.5 text-emerald-400" />
-                Viewing Completed ({recommendations.filter((r) => r.is_dismissed).length})
+                Viewing Completed (
+                {recommendations.filter((r) => r.is_dismissed).length})
               </>
             ) : (
               <>
@@ -203,7 +217,10 @@ export function RecommendationsContent({
         </select>
 
         <div className="ml-auto text-xs text-neutral-500">
-          Showing <span className="font-semibold text-[#171717]">{filtered.length}</span>{" "}
+          Showing{" "}
+          <span className="font-semibold text-[#171717]">
+            {filtered.length}
+          </span>{" "}
           item{filtered.length === 1 ? "" : "s"}
         </div>
       </div>
@@ -285,7 +302,9 @@ export function RecommendationsContent({
                       disabled={updatingId === rec.id}
                       className="h-7 w-7 p-0 text-neutral-400 hover:text-[#171717] hover:bg-stone-100 rounded-md"
                       title={rec.is_dismissed ? "Restore" : "Mark as completed"}
-                      aria-label={rec.is_dismissed ? "Restore" : "Mark as completed"}
+                      aria-label={
+                        rec.is_dismissed ? "Restore" : "Mark as completed"
+                      }
                     >
                       {rec.is_dismissed ? (
                         <RotateCcw className="h-3.5 w-3.5" />
@@ -296,7 +315,9 @@ export function RecommendationsContent({
                   </div>
 
                   <CardTitle className="font-serif text-lg sm:text-xl font-normal text-[#171717] leading-snug">
-                    {conceptName ? `Strengthen: ${conceptName}` : `Review: ${projectName}`}
+                    {conceptName
+                      ? `Strengthen: ${conceptName}`
+                      : `Review: ${projectName}`}
                   </CardTitle>
                 </CardHeader>
 
@@ -312,11 +333,14 @@ export function RecommendationsContent({
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-black/5 text-xs">
                     <span className="text-neutral-500 truncate max-w-[200px]">
-                      Project: <span className="text-[#171717] font-medium">{projectName}</span>
+                      Project:{" "}
+                      <span className="text-[#171717] font-medium">
+                        {projectName}
+                      </span>
                     </span>
 
                     <div className="flex items-center gap-2">
-                      <Link href={`/tutor?project=${rec.project_id}`}>
+                      <Link href={`/tutor?projectId=${rec.project_id}`}>
                         <Button
                           size="sm"
                           className="bg-[#E85D24] hover:bg-[#d04e1b] text-white text-xs h-8 px-3.5 rounded-lg shadow-sm font-medium"
@@ -325,7 +349,7 @@ export function RecommendationsContent({
                           Study with Tutor
                         </Button>
                       </Link>
-                      <Link href={`/quiz?project=${rec.project_id}`}>
+                      <Link href={`/quiz?projectId=${rec.project_id}`}>
                         <Button
                           variant="outline"
                           size="sm"

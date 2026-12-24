@@ -1,4 +1,5 @@
 "use client";
+import { ProjectTabs } from "@/components/study/workspace";
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
@@ -47,7 +48,12 @@ interface Citation {
 interface ProjectOption {
   id: string;
   name: string;
-  materials?: Array<{ id: string; status: string; file_name: string; page_count?: number | null }>;
+  materials?: Array<{
+    id: string;
+    status: string;
+    file_name: string;
+    page_count?: number | null;
+  }>;
 }
 
 interface TutorChatProps {
@@ -63,7 +69,11 @@ interface TutorChatProps {
 
 const evidenceConfig: Record<
   string,
-  { icon: React.ComponentType<{ className?: string }>; color: string; label: string }
+  {
+    icon: React.ComponentType<{ className?: string }>;
+    color: string;
+    label: string;
+  }
 > = {
   SUPPORTED: {
     icon: CheckCircle,
@@ -90,7 +100,11 @@ const STARTER_PROMPTS = [
 ];
 
 export function TutorChat(props: TutorChatProps) {
-  const key = JSON.stringify([props.activeProjectId, props.activeMaterialId, props.conversationId]);
+  const key = JSON.stringify([
+    props.activeProjectId,
+    props.activeMaterialId,
+    props.conversationId,
+  ]);
   return <TutorChatSession key={key} {...props} />;
 }
 
@@ -105,10 +119,9 @@ function TutorChatSession({
 }: TutorChatProps) {
   const router = useRouter();
   const [selectedMaterialId, setSelectedMaterialId] = useState<string>(
-    activeMaterialId ?? "ALL"
+    activeMaterialId ?? "ALL",
   );
   const [dismissedNotice, setDismissedNotice] = useState(false);
-
 
   const [messages, setMessages] = useState<
     Array<{
@@ -145,7 +158,6 @@ function TutorChatSession({
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView?.({ behavior: "smooth" });
   }, [messages, isStreaming]);
-
 
   const activeProject = projects.find((p) => p.id === activeProjectId);
   const readyMaterials =
@@ -265,13 +277,13 @@ function TutorChatSession({
         setIsStreaming(false);
       }
     },
-    [activeProjectId, conversationId, isStreaming, selectedMaterialId]
+    [activeProjectId, conversationId, isStreaming, selectedMaterialId],
   );
 
   const handleSend = () => sendMessage(input);
 
   return (
-    <div className="flex flex-col h-full bg-[#F5F3EE] text-ink font-sans">
+    <div className="tutor-view flex flex-col bg-[#F5F3EE] text-ink font-sans">
       {/* Non-sensitive Context Validation Notice */}
       {validationNotice && !dismissedNotice && (
         <div className="border-b hairline bg-amber-50/80 border-amber-200/80 px-4 sm:px-6 lg:px-10 py-2.5">
@@ -302,7 +314,10 @@ function TutorChatSession({
                   activeProject
                     ? [
                         { label: "Spaces & Projects", href: "/projects" },
-                        { label: activeProject.name, href: `/projects/${activeProject.id}` },
+                        {
+                          label: activeProject.name,
+                          href: `/projects/${activeProject.id}`,
+                        },
                         { label: "AI Tutor" },
                       ]
                     : [
@@ -314,7 +329,7 @@ function TutorChatSession({
               />
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h1 className="font-serif text-xl sm:text-2xl font-normal text-ink tracking-tight">
-                  AI Study Tutor
+                  {activeProject?.name} AI Tutor
                 </h1>
                 <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-neutral-600 font-medium font-sans hidden sm:inline-flex">
                   Document-Grounded
@@ -358,7 +373,11 @@ function TutorChatSession({
               </SelectTrigger>
               <SelectContent className="bg-white border border-black/10 text-ink shadow-lg rounded-xl font-sans">
                 {projects.map((p) => (
-                  <SelectItem key={p.id} value={p.id} className="text-xs cursor-pointer">
+                  <SelectItem
+                    key={p.id}
+                    value={p.id}
+                    className="text-xs cursor-pointer"
+                  >
                     {p.name}
                   </SelectItem>
                 ))}
@@ -371,7 +390,9 @@ function TutorChatSession({
                 onValueChange={(v) => {
                   setSelectedMaterialId(v ?? "ALL");
                   if (v && v !== "ALL") {
-                    router.push(`/tutor?projectId=${activeProjectId}&materialId=${v}`);
+                    router.push(
+                      `/tutor?projectId=${activeProjectId}&materialId=${v}`,
+                    );
                   } else {
                     router.push(`/tutor?projectId=${activeProjectId}`);
                   }
@@ -392,7 +413,11 @@ function TutorChatSession({
                     All Materials (Combined)
                   </SelectItem>
                   {readyMaterials.map((m) => (
-                    <SelectItem key={m.id} value={m.id} className="text-xs cursor-pointer">
+                    <SelectItem
+                      key={m.id}
+                      value={m.id}
+                      className="text-xs cursor-pointer"
+                    >
                       {m.file_name}
                     </SelectItem>
                   ))}
@@ -403,7 +428,9 @@ function TutorChatSession({
         </div>
       </div>
 
-      {/* Messages Area */}
+      {activeProjectId && (
+        <ProjectTabs id={activeProjectId} active="AI Tutor" />
+      )}
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-10 py-6">
         <div className="max-w-7xl mx-auto w-full space-y-6">
           {!activeProjectId ? (
@@ -417,7 +444,9 @@ function TutorChatSession({
                     Select a Study Project
                   </h2>
                   <p className="text-xs sm:text-sm text-neutral-500 leading-relaxed font-sans max-w-sm mx-auto">
-                    Choose an active study project from the selector above. The AI Tutor will retrieve and cite exact excerpts from that project&apos;s materials.
+                    Choose an active study project from the selector above. The
+                    AI Tutor will retrieve and cite exact excerpts from that
+                    project&apos;s materials.
                   </p>
                 </div>
               </div>
@@ -430,7 +459,9 @@ function TutorChatSession({
 
               <div className="space-y-2">
                 <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-ink tracking-tight">
-                  {activeMaterial ? activeMaterial.file_name : `${activeProject?.name} Workspace`}
+                  {activeMaterial
+                    ? activeMaterial.file_name
+                    : `${activeProject?.name} Workspace`}
                 </h2>
                 <p className="text-xs sm:text-sm text-neutral-500 max-w-lg leading-relaxed font-sans mx-auto">
                   {activeMaterial
@@ -462,7 +493,8 @@ function TutorChatSession({
           ) : (
             messages.map((msg, i) => {
               const isUser = msg.role === "user";
-              const isInsufficient = msg.evidenceState === "INSUFFICIENT_EVIDENCE";
+              const isInsufficient =
+                msg.evidenceState === "INSUFFICIENT_EVIDENCE";
 
               return (
                 <div
@@ -494,7 +526,9 @@ function TutorChatSession({
                       }`}
                     >
                       {isUser ? (
-                        <div className="whitespace-pre-wrap font-sans leading-relaxed">{msg.content}</div>
+                        <div className="whitespace-pre-wrap font-sans leading-relaxed">
+                          {msg.content}
+                        </div>
                       ) : (
                         <>
                           {msg.content ? (
@@ -518,7 +552,9 @@ function TutorChatSession({
                             Insufficient Evidence in Uploaded Material
                           </p>
                           <p className="text-[11px] text-rose-800 leading-relaxed font-sans">
-                            This information is not available in your study material. To ensure strict academic integrity, general unverified knowledge is not substituted.
+                            This information is not available in your study
+                            material. To ensure strict academic integrity,
+                            general unverified knowledge is not substituted.
                           </p>
                         </div>
                       </div>
@@ -557,8 +593,7 @@ function TutorChatSession({
                             fileType.includes("presentation") ||
                             lower.endsWith(".pptx");
                           const isPdf =
-                            fileType.includes("pdf") ||
-                            lower.endsWith(".pdf");
+                            fileType.includes("pdf") || lower.endsWith(".pdf");
 
                           let pageOrSourceTag: string;
                           if (isPptx && c.pageNumber != null) {
@@ -573,7 +608,11 @@ function TutorChatSession({
                             <span
                               key={ci}
                               className="inline-flex items-center text-[10px] py-0.5 px-2 rounded-md bg-white border border-black/10 text-neutral-700 shadow-xs"
-                              title={c.excerpt ? `Excerpt: "${c.excerpt.slice(0, 100)}..."` : undefined}
+                              title={
+                                c.excerpt
+                                  ? `Excerpt: "${c.excerpt.slice(0, 100)}..."`
+                                  : undefined
+                              }
                             >
                               <FileText className="h-2.5 w-2.5 mr-1 text-neutral-400" />
                               <span className="font-semibold text-ink mr-1">
