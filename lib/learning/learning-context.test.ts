@@ -212,6 +212,16 @@ describe("Tutor Opening Context & Comprehension Checks (Sections 1 & 2)", () => 
   });
 
   describe("Section 3: Project Learning Goal in Persistent Context", () => {
+    it("distinguishes unassessed concepts from a graded zero", async () => {
+      mockMasteryRows = [
+        { assessment_count: 0, mastery_score: 0, trend: null, concepts: { name: "Unrated" } },
+        { assessment_count: 1, mastery_score: 0, trend: "NEEDS_ATTENTION", concepts: { name: "Graded" } },
+      ];
+      const context = await getPersistentLearningContext("user-1", "proj-1");
+      expect(context.weaknesses).toEqual(["Graded (0%, NEEDS_ATTENTION)"]);
+      mockMasteryRows = [];
+    });
+
     it("includes learning_goal at the top of formattedContext when present", async () => {
       mockLearningGoal = "Master distributed consensus algorithms and Paxos";
       mockMasteryRows = [

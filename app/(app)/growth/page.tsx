@@ -27,6 +27,7 @@ export default async function GrowthPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: allMasteryRaw } = await (supabase.from("concept_mastery") as any)
     .select("project_id, concept_id, mastery_score, previous_score, last_assessed_at, trend, assessment_count, concepts(name)")
+    .gt("assessment_count", 0)
     .eq("user_id", user.id)
     .order("mastery_score", { ascending: false });
 

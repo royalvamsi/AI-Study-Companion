@@ -200,9 +200,9 @@ export async function getAdminPlatformOverview(
 
   // 6. Fetch Concept Mastery distribution
   const { data: masteryRaw } = await supabase.from("concept_mastery")
-    .select("concept_id, mastery_score, trend");
+    .select("concept_id, mastery_score, trend, assessment_count");
 
-  const masteryList = masteryRaw || [];
+  const masteryList = (masteryRaw || []).filter(row => row.assessment_count > 0);
   let improvingCount = 0;
   let stableCount = 0;
   let needsAttentionCount = 0;
@@ -463,7 +463,7 @@ export async function getAdminUserDetail(targetUserId: string) {
     activity: activityRes.data || [],
     assessments,
     averageScore: avgScore,
-    mastery: masteryRes.data || [],
+    mastery: (masteryRes.data || []).filter(row => row.assessment_count > 0),
     recommendations: recsRes.data || [],
     aiUsage: {
       totalCalls: aiLogs.length,

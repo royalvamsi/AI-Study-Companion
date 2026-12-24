@@ -104,6 +104,7 @@ export async function getGlobalAnalytics(userId: string): Promise<GlobalAnalytic
   // 3. Fetch user concept mastery across all projects
   const { data: masteryRaw } = await supabase.from("concept_mastery")
     .select("project_id, concept_id, mastery_score, trend, assessment_count")
+    .gt("assessment_count", 0)
     .eq("user_id", userId);
 
   const masteryList = (masteryRaw || []) as Array<{

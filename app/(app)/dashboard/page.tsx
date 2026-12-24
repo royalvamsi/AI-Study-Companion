@@ -54,6 +54,7 @@ export default async function DashboardPage() {
     // User concept mastery
     supabase.from("concept_mastery")
       .select("project_id, concept_id, mastery_score, trend, assessment_count")
+      .gt("assessment_count", 0)
       .eq("user_id", user.id),
 
     // User assessments (using started_at column and status=completed)
@@ -85,6 +86,7 @@ export default async function DashboardPage() {
     // Areas requiring attention: concepts with low mastery or NEEDS_ATTENTION trend
     supabase.from("concept_mastery")
       .select("concept_id, project_id, mastery_score, trend, assessment_count, concepts(name), projects(name)")
+      .gt("assessment_count", 0)
       .eq("user_id", user.id)
       .or("trend.eq.NEEDS_ATTENTION,mastery_score.lt.60")
       .order("mastery_score", { ascending: true })

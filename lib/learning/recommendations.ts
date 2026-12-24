@@ -102,7 +102,7 @@ export async function buildRecommendations(
 
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 
-  const scored = masteryData.map((row) => {
+  const scored = masteryData.filter(row => row.assessment_count > 0).map((row) => {
     let score = 0;
     const mastery = row.mastery_score;
     const conceptName = row.concepts?.name ?? "Unknown";

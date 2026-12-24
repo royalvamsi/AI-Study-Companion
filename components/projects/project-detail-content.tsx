@@ -693,7 +693,7 @@ export function ProjectDetailContent({
                         {concept.name}
                       </h4>
                       <span className="text-[11px] font-bold text-neutral-700 shrink-0">
-                        {score > 0 ? `${score.toFixed(0)}%` : "Unrated"}
+                        {cm ? `${score.toFixed(0)}%` : "Unrated"}
                       </span>
                     </div>
 

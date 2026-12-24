@@ -174,6 +174,7 @@ export async function getProjectMastery(
   const { data } = await supabase
     .from("concept_mastery")
     .select("mastery_score")
+    .gt("assessment_count", 0)
     .eq("project_id", projectId)
     .eq("user_id", userId);
 
