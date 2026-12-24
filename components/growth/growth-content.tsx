@@ -1,4 +1,5 @@
 "use client";
+import { ProjectTabs } from "@/components/study/workspace";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -38,6 +39,7 @@ interface MasteryRecord {
 }
 
 interface GrowthContentProps {
+  initialProject?: string;
   projects: Array<{ id: string; name: string }>;
   mastery: MasteryRecord[];
   narrative?: string | null;
@@ -45,7 +47,11 @@ interface GrowthContentProps {
 
 const trendConfig: Record<
   string,
-  { icon: React.ComponentType<{ className?: string }>; color: string; label: string }
+  {
+    icon: React.ComponentType<{ className?: string }>;
+    color: string;
+    label: string;
+  }
 > = {
   IMPROVING: {
     icon: TrendingUp,
@@ -71,8 +77,13 @@ function getBarColor(score: number): string {
   return "#ef4444"; // rose
 }
 
-export function GrowthContent({ projects, mastery, narrative }: GrowthContentProps) {
-  const [filterProject, setFilterProject] = useState<string>("ALL");
+export function GrowthContent({
+  initialProject = "ALL",
+  projects,
+  mastery,
+  narrative,
+}: GrowthContentProps) {
+  const [filterProject, setFilterProject] = useState<string>(initialProject);
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredMastery = mastery.filter((m) => {
@@ -92,7 +103,7 @@ export function GrowthContent({ projects, mastery, narrative }: GrowthContentPro
   const avgMastery =
     mastery.length > 0
       ? Math.round(
-          mastery.reduce((sum, m) => sum + m.mastery_score, 0) / mastery.length
+          mastery.reduce((sum, m) => sum + m.mastery_score, 0) / mastery.length,
         )
       : 0;
 
@@ -116,7 +127,9 @@ export function GrowthContent({ projects, mastery, narrative }: GrowthContentPro
         ]}
       />
 
-      {/* Header */}
+      {filterProject !== "ALL" && (
+        <ProjectTabs id={filterProject} active="Growth" />
+      )}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b hairline">
         <div>
           <div className="flex items-center gap-2 mb-2.5">
@@ -134,7 +147,8 @@ export function GrowthContent({ projects, mastery, narrative }: GrowthContentPro
             </span>
           </div>
           <p className="text-sm text-neutral-600 mt-2 max-w-2xl leading-relaxed font-sans">
-            Track how your conceptual understanding evolves through quizzes and study sessions.
+            Track how your conceptual understanding evolves through quizzes and
+            study sessions.
           </p>
         </div>
 
@@ -167,14 +181,13 @@ export function GrowthContent({ projects, mastery, narrative }: GrowthContentPro
               No mastery data recorded yet
             </h2>
             <p className="text-sm text-neutral-500 leading-relaxed font-sans">
-              Complete adaptive quizzes to start tracking your mastery across individual concepts and see your learning trajectory.
+              Complete adaptive quizzes to start tracking your mastery across
+              individual concepts and see your learning trajectory.
             </p>
           </div>
           <div className="pt-2">
             <Link href="/quiz">
-              <Button
-                className="bg-[#E85D24] hover:bg-[#d04e1b] text-white text-sm font-medium h-10 px-6 rounded-full shadow-sm transition-all duration-200 cursor-pointer inline-flex items-center gap-2"
-              >
+              <Button className="bg-[#E85D24] hover:bg-[#d04e1b] text-white text-sm font-medium h-10 px-6 rounded-full shadow-sm transition-all duration-200 cursor-pointer inline-flex items-center gap-2">
                 <ClipboardCheck className="h-4 w-4" />
                 Take a Quiz
               </Button>
@@ -212,7 +225,9 @@ export function GrowthContent({ projects, mastery, narrative }: GrowthContentPro
             {/* Overall Mastery */}
             <div className="bg-white rounded-2xl border border-black/10 p-5 shadow-sm flex flex-col justify-between">
               <div className="flex items-center justify-between text-neutral-500 mb-1">
-                <span className="text-[11px] uppercase tracking-wider font-semibold">Overall Mastery</span>
+                <span className="text-[11px] uppercase tracking-wider font-semibold">
+                  Overall Mastery
+                </span>
                 <div className="p-1.5 rounded-lg bg-[#F5F3EE] text-[#E85D24]">
                   <Target className="h-4 w-4" />
                 </div>
@@ -220,13 +235,17 @@ export function GrowthContent({ projects, mastery, narrative }: GrowthContentPro
               <div className="font-serif text-3xl sm:text-4xl font-normal text-[#171717] tracking-tight mt-2">
                 {avgMastery}%
               </div>
-              <p className="text-[11px] text-neutral-400 mt-1 font-sans">Across concepts</p>
+              <p className="text-[11px] text-neutral-400 mt-1 font-sans">
+                Across concepts
+              </p>
             </div>
 
             {/* Concepts Tracked */}
             <div className="bg-white rounded-2xl border border-black/10 p-5 shadow-sm flex flex-col justify-between">
               <div className="flex items-center justify-between text-neutral-500 mb-1">
-                <span className="text-[11px] uppercase tracking-wider font-semibold">Concepts Tracked</span>
+                <span className="text-[11px] uppercase tracking-wider font-semibold">
+                  Concepts Tracked
+                </span>
                 <div className="p-1.5 rounded-lg bg-[#F5F3EE] text-[#E85D24]">
                   <Brain className="h-4 w-4" />
                 </div>
@@ -234,13 +253,17 @@ export function GrowthContent({ projects, mastery, narrative }: GrowthContentPro
               <div className="font-serif text-3xl sm:text-4xl font-normal text-[#171717] tracking-tight mt-2">
                 {mastery.length}
               </div>
-              <p className="text-[11px] text-neutral-400 mt-1 font-sans">Indexed from materials</p>
+              <p className="text-[11px] text-neutral-400 mt-1 font-sans">
+                Indexed from materials
+              </p>
             </div>
 
             {/* Improving Concepts */}
             <div className="bg-white rounded-2xl border border-black/10 p-5 shadow-sm flex flex-col justify-between">
               <div className="flex items-center justify-between text-neutral-500 mb-1">
-                <span className="text-[11px] uppercase tracking-wider font-semibold">Improving</span>
+                <span className="text-[11px] uppercase tracking-wider font-semibold">
+                  Improving
+                </span>
                 <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700">
                   <TrendingUp className="h-4 w-4" />
                 </div>
@@ -248,13 +271,17 @@ export function GrowthContent({ projects, mastery, narrative }: GrowthContentPro
               <div className="font-serif text-3xl sm:text-4xl font-normal text-emerald-700 tracking-tight mt-2">
                 {improving.length}
               </div>
-              <p className="text-[11px] text-neutral-400 mt-1 font-sans">Upward mastery trend</p>
+              <p className="text-[11px] text-neutral-400 mt-1 font-sans">
+                Upward mastery trend
+              </p>
             </div>
 
             {/* Needs Attention */}
             <div className="bg-white rounded-2xl border border-black/10 p-5 shadow-sm flex flex-col justify-between">
               <div className="flex items-center justify-between text-neutral-500 mb-1">
-                <span className="text-[11px] uppercase tracking-wider font-semibold">Needs Attention</span>
+                <span className="text-[11px] uppercase tracking-wider font-semibold">
+                  Needs Attention
+                </span>
                 <div className="p-1.5 rounded-lg bg-rose-50 text-rose-700">
                   <AlertTriangle className="h-4 w-4" />
                 </div>
@@ -262,7 +289,9 @@ export function GrowthContent({ projects, mastery, narrative }: GrowthContentPro
               <div className="font-serif text-3xl sm:text-4xl font-normal text-rose-700 tracking-tight mt-2">
                 {needsAttention.length}
               </div>
-              <p className="text-[11px] text-neutral-400 mt-1 font-sans">Require review</p>
+              <p className="text-[11px] text-neutral-400 mt-1 font-sans">
+                Require review
+              </p>
             </div>
           </div>
 
@@ -347,7 +376,8 @@ export function GrowthContent({ projects, mastery, narrative }: GrowthContentPro
                   trendConfig[m.trend ?? "STABLE"] ?? trendConfig.STABLE;
                 const TrendIcon = cfg.icon;
                 const projectName =
-                  projects.find((p) => p.id === m.project_id)?.name ?? "Project";
+                  projects.find((p) => p.id === m.project_id)?.name ??
+                  "Project";
 
                 return (
                   <div
@@ -380,16 +410,19 @@ export function GrowthContent({ projects, mastery, narrative }: GrowthContentPro
                     <div className="h-1.5 w-full rounded-full bg-stone-100 overflow-hidden">
                       <div
                         className="h-full bg-[#171717] rounded-full transition-all"
-                        style={{ width: `${Math.min(100, Math.max(0, m.mastery_score))}%` }}
+                        style={{
+                          width: `${Math.min(100, Math.max(0, m.mastery_score))}%`,
+                        }}
                       />
                     </div>
 
                     <div className="flex items-center justify-between text-xs pt-2 border-t border-black/5 text-neutral-500">
                       <span className="text-[11px]">
-                        {m.assessment_count} test{m.assessment_count !== 1 ? "s" : ""} completed
+                        {m.assessment_count} test
+                        {m.assessment_count !== 1 ? "s" : ""} completed
                       </span>
                       <div className="flex items-center gap-2">
-                        <Link href={`/tutor?project=${m.project_id}`}>
+                        <Link href={`/tutor?projectId=${m.project_id}`}>
                           <Button
                             variant="outline"
                             size="sm"
@@ -399,7 +432,7 @@ export function GrowthContent({ projects, mastery, narrative }: GrowthContentPro
                             Study
                           </Button>
                         </Link>
-                        <Link href={`/quiz?project=${m.project_id}`}>
+                        <Link href={`/quiz?projectId=${m.project_id}`}>
                           <Button
                             size="sm"
                             className="h-7 text-[11px] bg-[#E85D24] hover:bg-[#d04e1b] text-white px-2.5 rounded-lg font-medium cursor-pointer shadow-xs"

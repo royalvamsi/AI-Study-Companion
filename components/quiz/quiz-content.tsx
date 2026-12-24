@@ -1,4 +1,5 @@
 "use client";
+import { ProjectTabs } from "@/components/study/workspace";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -97,7 +98,9 @@ function QuizContentSession({
 }: QuizContentProps) {
   const router = useRouter();
   const [selectedProject, setSelectedProject] = useState(activeProjectId ?? "");
-  const [selectedMaterial, setSelectedMaterial] = useState<string>(activeMaterialId ?? "ALL");
+  const [selectedMaterial, setSelectedMaterial] = useState<string>(
+    activeMaterialId ?? "ALL",
+  );
   const [dismissedNotice, setDismissedNotice] = useState(false);
 
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -109,13 +112,18 @@ function QuizContentSession({
   const [submitting, setSubmitting] = useState(false);
   const [quizComplete, setQuizComplete] = useState(false);
   const [totalScore, setTotalScore] = useState<number | null>(null);
-  const [completionDeltas, setCompletionDeltas] = useState<ConceptMasteryDelta[]>([]);
-  const [completionRecommendation, setCompletionRecommendation] = useState<CompletionRecommendation | null>(null);
+  const [completionDeltas, setCompletionDeltas] = useState<
+    ConceptMasteryDelta[]
+  >([]);
+  const [completionRecommendation, setCompletionRecommendation] =
+    useState<CompletionRecommendation | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [quizError, setQuizError] = useState<string | null>(null);
 
   // Available materials filtered by selected project
-  const projectMaterials = materials.filter((m) => m.project_id === selectedProject);
+  const projectMaterials = materials.filter(
+    (m) => m.project_id === selectedProject,
+  );
 
   async function handleGenerate() {
     if (!selectedProject) return;
@@ -123,19 +131,23 @@ function QuizContentSession({
     setQuizError(null);
 
     try {
-      const res = await fetch(`/api/projects/${selectedProject}/quiz/generate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          questionCount: 5,
-          materialId: selectedMaterial === "ALL" ? undefined : selectedMaterial,
-        }),
-      });
+      const res = await fetch(
+        `/api/projects/${selectedProject}/quiz/generate`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            questionCount: 5,
+            materialId:
+              selectedMaterial === "ALL" ? undefined : selectedMaterial,
+          }),
+        },
+      );
 
       if (!res.ok) {
-        const err = await res
-          .json()
-          .catch(() => ({ error: `Failed to generate quiz (HTTP ${res.status})` }));
+        const err = await res.json().catch(() => ({
+          error: `Failed to generate quiz (HTTP ${res.status})`,
+        }));
         setQuizError(err.error || "Failed to generate quiz questions.");
         return;
       }
@@ -151,7 +163,9 @@ function QuizContentSession({
       setShowHint(false);
     } catch (err) {
       console.error("Quiz generate error:", err);
-      setQuizError("Failed to connect to the quiz service. Please verify your connection.");
+      setQuizError(
+        "Failed to connect to the quiz service. Please verify your connection.",
+      );
     } finally {
       setGenerating(false);
     }
@@ -212,7 +226,9 @@ function QuizContentSession({
   }
 
   const currentQuestion = questions[currentIdx];
-  const currentResult = currentQuestion ? results.get(currentQuestion.id) : undefined;
+  const currentResult = currentQuestion
+    ? results.get(currentQuestion.id)
+    : undefined;
   const answeredCount = results.size;
   const correctCount = [...results.values()].filter((r) => r.isCorrect).length;
 
@@ -223,16 +239,14 @@ function QuizContentSession({
         { label: currentProject.name, href: `/projects/${currentProject.id}` },
         { label: "Adaptive Quiz" },
       ]
-    : [
-        { label: "Dashboard", href: "/dashboard" },
-        { label: "Adaptive Quiz" },
-      ];
+    : [{ label: "Dashboard", href: "/dashboard" }, { label: "Adaptive Quiz" }];
 
   // ─── View 1: Setup Screen (No Quiz In Progress) ──────────────────────────
   if (questions.length === 0) {
     return (
-      <div className="min-h-full bg-[#F5F3EE] text-ink font-sans antialiased p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto space-y-8 selection:bg-orange/20 selection:text-orange">
+      <div className="quiz-view min-h-full bg-[#F5F3EE] text-ink font-sans antialiased p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto space-y-8 selection:bg-orange/20 selection:text-orange">
         <Breadcrumbs items={quizBreadcrumbItems} />
+        {currentProject && <ProjectTabs id={currentProject.id} active="Quiz" />}
         <div className="pb-6 border-b hairline">
           <div className="flex items-center gap-2 mb-2.5">
             <span className="w-2 h-2 rounded-full bg-orange orange-dot" />
@@ -242,20 +256,23 @@ function QuizContentSession({
           </div>
           <div className="flex items-center gap-3 flex-wrap">
             <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-ink leading-[1.05] tracking-tight">
-              Adaptive Quiz
+              {currentProject?.name} Adaptive Quiz
             </h1>
             <span className="text-xs px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-neutral-600 font-sans font-medium">
               Mastery Assessment
             </span>
           </div>
           <p className="text-sm text-neutral-600 mt-2 font-sans max-w-2xl">
-            Questions adapt to your mastery score and are strictly grounded in your study documents.
+            Questions adapt to your mastery score and are strictly grounded in
+            your study documents.
           </p>
         </div>
 
         {validationNotice && !dismissedNotice && (
           <Alert className="border-amber-200 bg-amber-50 text-amber-900 text-xs py-3 rounded-2xl font-sans flex items-center justify-between">
-            <AlertDescription className="text-amber-900">{validationNotice}</AlertDescription>
+            <AlertDescription className="text-amber-900">
+              {validationNotice}
+            </AlertDescription>
             <Button
               variant="ghost"
               size="sm"
@@ -283,7 +300,9 @@ function QuizContentSession({
               Prepare Your Assessment
             </h2>
             <p className="text-xs sm:text-sm text-neutral-500 leading-relaxed font-sans max-w-lg mx-auto">
-              Select a project and optional study document. The system generates 5 adaptive questions (multiple-choice &amp; conceptual open-ended) to evaluate your knowledge.
+              Select a project and optional study document. The system generates
+              5 adaptive questions (multiple-choice &amp; conceptual open-ended)
+              to evaluate your knowledge.
             </p>
           </div>
 
@@ -315,7 +334,11 @@ function QuizContentSession({
                 </SelectTrigger>
                 <SelectContent className="bg-white border border-black/10 text-ink shadow-lg rounded-xl font-sans">
                   {projects.map((p) => (
-                    <SelectItem key={p.id} value={p.id} className="text-xs cursor-pointer">
+                    <SelectItem
+                      key={p.id}
+                      value={p.id}
+                      className="text-xs cursor-pointer"
+                    >
                       {p.name}
                     </SelectItem>
                   ))}
@@ -330,7 +353,9 @@ function QuizContentSession({
                     const nextMat = v ?? "ALL";
                     setSelectedMaterial(nextMat);
                     if (nextMat !== "ALL") {
-                      router.push(`/quiz?projectId=${selectedProject}&materialId=${nextMat}`);
+                      router.push(
+                        `/quiz?projectId=${selectedProject}&materialId=${nextMat}`,
+                      );
                     } else {
                       router.push(`/quiz?projectId=${selectedProject}`);
                     }
@@ -341,7 +366,9 @@ function QuizContentSession({
                       {(val: string | null) => {
                         const cur = val || selectedMaterial;
                         if (cur === "ALL") return "Latest ready material";
-                        const m = projectMaterials.find((mat) => mat.id === cur);
+                        const m = projectMaterials.find(
+                          (mat) => mat.id === cur,
+                        );
                         return m?.file_name ?? "Select material";
                       }}
                     </SelectValue>
@@ -351,7 +378,11 @@ function QuizContentSession({
                       Latest ready material
                     </SelectItem>
                     {projectMaterials.map((m) => (
-                      <SelectItem key={m.id} value={m.id} className="text-xs cursor-pointer">
+                      <SelectItem
+                        key={m.id}
+                        value={m.id}
+                        className="text-xs cursor-pointer"
+                      >
                         {m.file_name}
                       </SelectItem>
                     ))}
@@ -386,8 +417,9 @@ function QuizContentSession({
   // ─── View 2: Quiz Complete (Results & Mastery Review) ─────────────────────
   if (quizComplete) {
     return (
-      <div className="min-h-full bg-[#F5F3EE] text-ink font-sans antialiased p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto space-y-8 selection:bg-orange/20 selection:text-orange">
+      <div className="quiz-view min-h-full bg-[#F5F3EE] text-ink font-sans antialiased p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto space-y-8 selection:bg-orange/20 selection:text-orange">
         <Breadcrumbs items={quizBreadcrumbItems} />
+        {currentProject && <ProjectTabs id={currentProject.id} active="Quiz" />}
         <div className="pb-6 border-b hairline">
           <div className="flex items-center gap-2 mb-2.5">
             <span className="w-2 h-2 rounded-full bg-orange orange-dot" />
@@ -420,7 +452,9 @@ function QuizContentSession({
           <div className="max-w-xs mx-auto h-2 rounded-full bg-neutral-100 overflow-hidden">
             <div
               className="h-full bg-ink rounded-full transition-all"
-              style={{ width: `${Math.min(100, Math.max(0, totalScore ?? 0))}%` }}
+              style={{
+                width: `${Math.min(100, Math.max(0, totalScore ?? 0))}%`,
+              }}
             />
           </div>
 
@@ -454,7 +488,8 @@ function QuizContentSession({
         </div>
 
         {/* Section 4: Loop Closure - Mastery Deltas & Immediate Recommendations */}
-        {((completionDeltas && completionDeltas.length > 0) || completionRecommendation) && (
+        {((completionDeltas && completionDeltas.length > 0) ||
+          completionRecommendation) && (
           <div className="space-y-3 pt-2">
             <div className="flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-orange" />
@@ -477,18 +512,33 @@ function QuizContentSession({
                   </div>
                   <div className="space-y-2">
                     {completionDeltas.map((d) => (
-                      <div key={d.conceptId} className="flex items-center justify-between text-xs py-1 border-b hairline last:border-0">
+                      <div
+                        key={d.conceptId}
+                        className="flex items-center justify-between text-xs py-1 border-b hairline last:border-0"
+                      >
                         <span className="font-medium text-ink truncate mr-2">
                           {d.conceptName || "Concept"}
                         </span>
                         <div className="flex items-center gap-1.5 font-sans text-[11px] shrink-0">
-                          <span className="text-neutral-400">{d.previousScore.toFixed(0)}%</span>
+                          <span className="text-neutral-400">
+                            {d.previousScore.toFixed(0)}%
+                          </span>
                           <span className="text-neutral-400">&rarr;</span>
-                          <span className={d.scoreDelta >= 0 ? "text-emerald-700 font-semibold" : "text-rose-700 font-semibold"}>
+                          <span
+                            className={
+                              d.scoreDelta >= 0
+                                ? "text-emerald-700 font-semibold"
+                                : "text-rose-700 font-semibold"
+                            }
+                          >
                             {d.newScore.toFixed(0)}%
                           </span>
                           <span className="text-[10px] text-neutral-400">
-                            ({d.scoreDelta >= 0 ? `+${d.scoreDelta.toFixed(0)}` : d.scoreDelta.toFixed(0)}%)
+                            (
+                            {d.scoreDelta >= 0
+                              ? `+${d.scoreDelta.toFixed(0)}`
+                              : d.scoreDelta.toFixed(0)}
+                            %)
                           </span>
                         </div>
                       </div>
@@ -513,8 +563,8 @@ function QuizContentSession({
                       {completionRecommendation.action_type === "REVIEW"
                         ? "Review Concept"
                         : completionRecommendation.action_type === "PRACTICE"
-                        ? "Practice Questions"
-                        : "Follow-up Quiz"}
+                          ? "Practice Questions"
+                          : "Follow-up Quiz"}
                     </p>
                     <p className="text-neutral-500 text-[11px]">
                       {completionRecommendation.reasoning}
@@ -562,7 +612,8 @@ function QuizContentSession({
                     )}
                     <div>
                       <span className="text-[11px] font-semibold text-neutral-400 block mb-0.5 uppercase tracking-wider">
-                        Question {i + 1} • {q.type === "mcq" ? "Multiple Choice" : "Open-Ended"}
+                        Question {i + 1} •{" "}
+                        {q.type === "mcq" ? "Multiple Choice" : "Open-Ended"}
                       </span>
                       <p className="text-sm font-semibold text-ink leading-snug">
                         {q.text}
@@ -586,24 +637,29 @@ function QuizContentSession({
                 {r && (
                   <div className="p-4 rounded-xl bg-[#F9F8F5] border border-black/5 text-xs space-y-2">
                     <p className="text-neutral-700 leading-relaxed">
-                      <span className="font-semibold text-ink">Feedback:</span> {r.feedback}
+                      <span className="font-semibold text-ink">Feedback:</span>{" "}
+                      {r.feedback}
                     </p>
 
                     {/* Rubric Details for Open-Ended */}
                     {r.rubric && (
                       <div className="pt-2 border-t hairline space-y-1.5 text-[11px]">
-                        {r.rubric.strengths && r.rubric.strengths.length > 0 && (
-                          <p className="text-emerald-800">
-                            <span className="font-semibold">Strengths:</span>{" "}
-                            {r.rubric.strengths.join(", ")}
-                          </p>
-                        )}
-                        {r.rubric.missingConcepts && r.rubric.missingConcepts.length > 0 && (
-                          <p className="text-amber-800">
-                            <span className="font-semibold">Conceptual Gaps:</span>{" "}
-                            {r.rubric.missingConcepts.join(", ")}
-                          </p>
-                        )}
+                        {r.rubric.strengths &&
+                          r.rubric.strengths.length > 0 && (
+                            <p className="text-emerald-800">
+                              <span className="font-semibold">Strengths:</span>{" "}
+                              {r.rubric.strengths.join(", ")}
+                            </p>
+                          )}
+                        {r.rubric.missingConcepts &&
+                          r.rubric.missingConcepts.length > 0 && (
+                            <p className="text-amber-800">
+                              <span className="font-semibold">
+                                Conceptual Gaps:
+                              </span>{" "}
+                              {r.rubric.missingConcepts.join(", ")}
+                            </p>
+                          )}
                       </div>
                     )}
                   </div>
@@ -634,9 +690,9 @@ function QuizContentSession({
 
   // ─── View 3: Active Question View ─────────────────────────────────────────
   return (
-    <div className="min-h-full bg-[#F5F3EE] text-ink font-sans antialiased p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto space-y-6 selection:bg-orange/20 selection:text-orange">
+    <div className="quiz-view min-h-full bg-[#F5F3EE] text-ink font-sans antialiased p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto space-y-6 selection:bg-orange/20 selection:text-orange">
       <Breadcrumbs items={quizBreadcrumbItems} />
-      {/* Step Header & Progress Bar */}
+      {currentProject && <ProjectTabs id={currentProject.id} active="Quiz" />}
       <div className="space-y-2 pb-4 border-b hairline">
         <div className="flex items-center justify-between text-xs font-sans">
           <span className="font-bold text-ink tracking-wide">
@@ -666,7 +722,9 @@ function QuizContentSession({
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
               <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#F5F3EE] border border-black/5 text-neutral-700 font-medium font-sans">
-                {currentQuestion?.type === "mcq" ? "Multiple Choice" : "Open-Ended"}
+                {currentQuestion?.type === "mcq"
+                  ? "Multiple Choice"
+                  : "Open-Ended"}
               </span>
               {currentQuestion?.difficulty && (
                 <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-orange/10 text-orange border border-orange/20 font-medium font-sans">
@@ -707,13 +765,15 @@ function QuizContentSession({
               {currentQuestion.options.map((option, oi) => {
                 const letter = String.fromCharCode(65 + oi);
                 const isSelected =
-                  answer === letter || answer.toLowerCase() === option.toLowerCase();
+                  answer === letter ||
+                  answer.toLowerCase() === option.toLowerCase();
                 const isAnswered = !!currentResult;
 
                 // Robust check for correct option
                 const isCorrectOption =
                   isAnswered &&
-                  (currentResult?.correctAnswer?.toLowerCase() === option.toLowerCase() ||
+                  (currentResult?.correctAnswer?.toLowerCase() ===
+                    option.toLowerCase() ||
                     currentResult?.correctAnswer?.toUpperCase() === letter);
 
                 let optionStyle =
@@ -721,14 +781,17 @@ function QuizContentSession({
 
                 if (isAnswered) {
                   if (isCorrectOption) {
-                    optionStyle = "bg-emerald-50 border-emerald-300 text-emerald-900 font-medium";
+                    optionStyle =
+                      "bg-emerald-50 border-emerald-300 text-emerald-900 font-medium";
                   } else if (isSelected && !currentResult?.isCorrect) {
                     optionStyle = "bg-rose-50 border-rose-300 text-rose-900";
                   } else {
-                    optionStyle = "bg-[#F9F8F5] border-black/5 text-neutral-400";
+                    optionStyle =
+                      "bg-[#F9F8F5] border-black/5 text-neutral-400";
                   }
                 } else if (isSelected) {
-                  optionStyle = "bg-orange/5 border-orange text-ink font-medium ring-1 ring-orange/30";
+                  optionStyle =
+                    "bg-orange/5 border-orange text-ink font-medium ring-1 ring-orange/30";
                 }
 
                 return (
@@ -747,7 +810,9 @@ function QuizContentSession({
                     >
                       {letter}
                     </span>
-                    <span className="flex-1 mt-0.5 leading-relaxed font-sans">{option}</span>
+                    <span className="flex-1 mt-0.5 leading-relaxed font-sans">
+                      {option}
+                    </span>
                   </button>
                 );
               })}
@@ -782,29 +847,35 @@ function QuizContentSession({
                   {currentResult.score.toFixed(0)}%
                 </span>
               </div>
-              <p className="text-xs leading-relaxed">{currentResult.feedback}</p>
+              <p className="text-xs leading-relaxed">
+                {currentResult.feedback}
+              </p>
 
               {currentResult.rubric && (
                 <div className="pt-2 border-t hairline space-y-1 text-[11px]">
-                  {currentResult.rubric.strengths && currentResult.rubric.strengths.length > 0 && (
-                    <p className="text-emerald-800">
-                      <span className="font-semibold">Strengths:</span>{" "}
-                      {currentResult.rubric.strengths.join(", ")}
-                    </p>
-                  )}
-                  {currentResult.rubric.missingConcepts && currentResult.rubric.missingConcepts.length > 0 && (
-                    <p className="text-amber-800">
-                      <span className="font-semibold">Missing Elements:</span>{" "}
-                      {currentResult.rubric.missingConcepts.join(", ")}
-                    </p>
-                  )}
+                  {currentResult.rubric.strengths &&
+                    currentResult.rubric.strengths.length > 0 && (
+                      <p className="text-emerald-800">
+                        <span className="font-semibold">Strengths:</span>{" "}
+                        {currentResult.rubric.strengths.join(", ")}
+                      </p>
+                    )}
+                  {currentResult.rubric.missingConcepts &&
+                    currentResult.rubric.missingConcepts.length > 0 && (
+                      <p className="text-amber-800">
+                        <span className="font-semibold">Missing Elements:</span>{" "}
+                        {currentResult.rubric.missingConcepts.join(", ")}
+                      </p>
+                    )}
                 </div>
               )}
 
               {/* Ask Tutor CTA on Wrong Answer */}
               {!currentResult.isCorrect && (
                 <div className="pt-2 flex items-center justify-between border-t hairline text-[11px]">
-                  <span className="text-neutral-600">Stuck on this question?</span>
+                  <span className="text-neutral-600">
+                    Stuck on this question?
+                  </span>
                   <Link
                     href={`/tutor?project=${selectedProject}`}
                     className="text-orange hover:underline font-semibold inline-flex items-center gap-1 transition-colors"

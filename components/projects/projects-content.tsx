@@ -75,7 +75,7 @@ export function ProjectsContent({
   const [projectDescription, setProjectDescription] = useState("");
   const [projectGoal, setProjectGoal] = useState("");
   const [selectedSpaceId, setSelectedSpaceId] = useState(
-    activeSpaceId ?? (spaces[0]?.id ?? "")
+    activeSpaceId ?? spaces[0]?.id ?? "",
   );
   const [creating, setCreating] = useState(false);
 
@@ -143,7 +143,7 @@ export function ProjectsContent({
           </div>
           <div className="flex items-center gap-3">
             <h1 className="display text-3xl sm:text-4xl lg:text-5xl text-ink leading-[1.05] tracking-tight">
-              Study Projects
+              {activeSpace?.name || "Study Projects"}
             </h1>
             <span className="text-xs px-2.5 py-0.5 rounded-full bg-white border border-black/10 text-neutral-600 font-medium">
               {projects.length}
@@ -163,7 +163,9 @@ export function ProjectsContent({
               value={activeSpaceId ?? "all"}
               onValueChange={(v) => {
                 const value = v ?? "all";
-                router.push(value === "all" ? "/projects" : `/projects?space=${value}`);
+                router.push(
+                  value === "all" ? "/projects" : `/projects?space=${value}`,
+                );
               }}
             >
               <SelectTrigger className="w-44 bg-white border-black/10 text-neutral-800 text-xs h-9 px-3 rounded-xl shadow-xs cursor-pointer">
@@ -203,7 +205,8 @@ export function ProjectsContent({
                   Create a Study Project
                 </DialogTitle>
                 <DialogDescription className="text-neutral-500 text-xs leading-relaxed">
-                  A project holds your PDF materials and powers your grounded AI Tutor and quizzes.
+                  A project holds your PDF materials and powers your grounded AI
+                  Tutor and quizzes.
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleCreateProject} className="space-y-4 pt-2">
@@ -215,7 +218,7 @@ export function ProjectsContent({
                     <div className="p-3 rounded-xl bg-[#F9F8F5] border border-black/5 text-neutral-600 text-xs flex items-center justify-between">
                       <span>No study spaces yet</span>
                       <Link
-                        href="/dashboard"
+                        href="/dashboard?view=spaces"
                         className="text-orange hover:underline font-semibold"
                       >
                         Create Space
@@ -312,13 +315,17 @@ export function ProjectsContent({
           title="Create a study space first"
           description="Projects belong inside study spaces. Go to the dashboard to create your first space."
           actionLabel="Go to Dashboard"
-          actionHref="/dashboard"
+          actionHref="/dashboard?view=spaces"
           className="my-12 py-16 bg-white border border-black/10 rounded-[26px] subtle-shadow"
         />
       ) : projects.length === 0 ? (
         <EmptyState
           icon={FolderOpen}
-          title={activeSpace ? `No projects in "${activeSpace.name}"` : "No study projects yet"}
+          title={
+            activeSpace
+              ? `No projects in "${activeSpace.name}"`
+              : "No study projects yet"
+          }
           description="Create your first study project to upload documents, chat with the grounded AI Tutor, and take adaptive quizzes."
           actionLabel="Create Project"
           onAction={() => setCreateOpen(true)}
@@ -328,7 +335,8 @@ export function ProjectsContent({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {projects.map((project) => {
             const readyCount =
-              project.materials?.filter((m) => m.status === "ready").length ?? 0;
+              project.materials?.filter((m) => m.status === "ready").length ??
+              0;
             const totalMaterials = project.materials?.length ?? 0;
             const conceptCount = project.concepts?.length ?? 0;
             const projectSpace = spaces.find((s) => s.id === project.space_id);
@@ -381,11 +389,17 @@ export function ProjectsContent({
                   <div className="flex items-center gap-4 text-xs text-neutral-500 pt-1 border-t hairline">
                     <span className="flex items-center gap-1.5">
                       <FileText className="h-3.5 w-3.5 text-neutral-400" />
-                      <strong className="text-ink font-semibold">{readyCount}/{totalMaterials}</strong> {totalMaterials === 1 ? "doc" : "docs"}
+                      <strong className="text-ink font-semibold">
+                        {readyCount}/{totalMaterials}
+                      </strong>{" "}
+                      {totalMaterials === 1 ? "doc" : "docs"}
                     </span>
                     <span className="flex items-center gap-1.5">
                       <Sparkles className="h-3.5 w-3.5 text-neutral-400" />
-                      <strong className="text-ink font-semibold">{conceptCount}</strong> {conceptCount === 1 ? "concept" : "concepts"}
+                      <strong className="text-ink font-semibold">
+                        {conceptCount}
+                      </strong>{" "}
+                      {conceptCount === 1 ? "concept" : "concepts"}
                     </span>
                   </div>
 
@@ -421,7 +435,7 @@ export function ProjectsContent({
                       Open
                     </Button>
                   </Link>
-                  <Link href={`/tutor?project=${project.id}`}>
+                  <Link href={`/tutor?projectId=${project.id}`}>
                     <Button
                       variant="outline"
                       size="sm"
@@ -432,7 +446,7 @@ export function ProjectsContent({
                       Tutor
                     </Button>
                   </Link>
-                  <Link href={`/quiz?project=${project.id}`}>
+                  <Link href={`/quiz?projectId=${project.id}`}>
                     <Button
                       variant="outline"
                       size="sm"
