@@ -58,7 +58,7 @@ export async function getGrowthAnalysis(
 
   if (!rows) return { improving: [], stable: [], needsAttention: [], overallTrend: "STABLE" };
 
-  const growthData: ConceptGrowth[] = rows.map((row) => ({
+  const growthData: ConceptGrowth[] = rows.filter(row => row.assessment_count > 0).map((row) => ({
     conceptId: row.concept_id,
     conceptName: row.concepts?.name ?? "Unknown",
     currentScore: row.mastery_score,

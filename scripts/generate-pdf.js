@@ -1,6 +1,9 @@
-const fs = require('fs');
-const path = require('path');
-const { chromium } = require('@playwright/test');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from '@playwright/test';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 async function convertMarkdownToPdf(browser, options) {
   const {

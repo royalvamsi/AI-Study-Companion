@@ -105,7 +105,7 @@ export interface AdminPlatformStats {
  */
 export async function verifyAdminStatus(userId: string): Promise<boolean> {
   const supabase = createAdminClient();
-  const { data: profile } = await (supabase.from("profiles") as any)
+  const { data: profile } = await supabase.from("profiles")
     .select("is_admin")
     .eq("id", userId)
     .single();
@@ -119,16 +119,16 @@ export async function verifyAdminStatus(userId: string): Promise<boolean> {
  */
 export async function getAdminPlatformOverview(
   filters: AdminActivityFilters = {}
-): Promise<{ stats: AdminPlatformStats; filteredActivity: any[]; totalFilteredActivity: number }> {
+): Promise<{ stats: AdminPlatformStats; filteredActivity: Array<{ id: string; userId: string; projectId: string | null; eventType: string; payload: import("@/types/database").Json; createdAt: string }>; totalFilteredActivity: number }> {
   const supabase = createAdminClient();
 
   // 1. Fetch Users
-  const { data: usersRaw, count: totalUsers } = await (supabase.from("profiles") as any)
+  const { data: usersRaw, count: totalUsers } = await supabase.from("profiles")
     .select("id, email, display_name, is_admin, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .limit(20);
 
-  const usersList = (usersRaw || []).map((u: any) => ({
+  const usersList = (usersRaw || []).map((u) => ({
     id: u.id,
     email: u.email,
     displayName: u.display_name || u.email?.split("@")[0] || "User",
@@ -137,12 +137,12 @@ export async function getAdminPlatformOverview(
   }));
 
   // 2. Fetch Spaces
-  const { data: spacesRaw, count: totalSpaces } = await (supabase.from("spaces") as any)
+  const { data: spacesRaw, count: totalSpaces } = await supabase.from("spaces")
     .select("id, name, user_id, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .limit(10);
 
-  const spacesList = (spacesRaw || []).map((s: any) => ({
+  const spacesList = (spacesRaw || []).map((s) => ({
     id: s.id,
     name: s.name,
     userId: s.user_id,
@@ -150,12 +150,12 @@ export async function getAdminPlatformOverview(
   }));
 
   // 3. Fetch Projects
-  const { data: projectsRaw, count: totalProjects } = await (supabase.from("projects") as any)
+  const { data: projectsRaw, count: totalProjects } = await supabase.from("projects")
     .select("id, name, user_id, space_id, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .limit(10);
 
-  const projectsList = (projectsRaw || []).map((p: any) => ({
+  const projectsList = (projectsRaw || []).map((p) => ({
     id: p.id,
     name: p.name,
     userId: p.user_id,
@@ -164,18 +164,18 @@ export async function getAdminPlatformOverview(
   }));
 
   // 4. Fetch Materials (for background processing & health)
-  const { data: materialsRaw, count: totalMaterials } = await (supabase.from("materials") as any)
+  const { data: materialsRaw, count: totalMaterials } = await supabase.from("materials")
     .select("id, project_id, file_name, status, error_message, created_at", { count: "exact" });
 
   const materials = materialsRaw || [];
-  const materialsReady = materials.filter((m: any) => m.status === "ready").length;
-  const materialsProcessing = materials.filter((m: any) => m.status === "processing" || m.status === "queued").length;
-  const materialsFailed = materials.filter((m: any) => m.status === "failed").length;
+  const materialsReady = materials.filter((m) => m.status === "ready").length;
+  const materialsProcessing = materials.filter((m) => m.status === "processing" || m.status === "queued").length;
+  const materialsFailed = materials.filter((m) => m.status === "failed").length;
 
   const recentFailures = materials
-    .filter((m: any) => m.status === "failed")
+    .filter((m) => m.status === "failed")
     .slice(0, 5)
-    .map((m: any) => ({
+    .map((m) => ({
       id: m.id,
       fileName: m.file_name,
       errorMessage: m.error_message,
@@ -184,13 +184,13 @@ export async function getAdminPlatformOverview(
     }));
 
   // 5. Fetch Assessments (learning analytics)
-  const { data: assessmentsRaw, count: totalAssessments } = await (supabase.from("assessments") as any)
+  const { data: assessmentsRaw, count: totalAssessments } = await supabase.from("assessments")
     .select("id, score, question_count, status, completed_at, started_at", { count: "exact" })
     .eq("status", "completed");
 
   const assessments = assessmentsRaw || [];
   const validScores = assessments
-    .map((a: any) => (typeof a.score === "number" ? a.score : null))
+    .map((a) => (typeof a.score === "number" ? a.score : null))
     .filter((s: number | null): s is number => s !== null);
 
   const averageScore =
@@ -199,10 +199,10 @@ export async function getAdminPlatformOverview(
       : 0;
 
   // 6. Fetch Concept Mastery distribution
-  const { data: masteryRaw } = await (supabase.from("concept_mastery") as any)
-    .select("concept_id, mastery_score, trend");
+  const { data: masteryRaw } = await supabase.from("concept_mastery")
+    .select("concept_id, mastery_score, trend, assessment_count");
 
-  const masteryList = masteryRaw || [];
+  const masteryList = (masteryRaw || []).filter(row => row.assessment_count > 0);
   let improvingCount = 0;
   let stableCount = 0;
   let needsAttentionCount = 0;
@@ -246,7 +246,7 @@ export async function getAdminPlatformOverview(
   const successRate = aiLogs.length > 0 ? Math.round((successCount / aiLogs.length) * 1000) / 10 : 100;
   const averageLatencyMs = latencyCount > 0 ? Math.round(totalLatency / latencyCount) : 0;
 
-  const recentAiLogs = aiLogs.slice(0,40).map((l: any) => ({
+  const recentAiLogs = aiLogs.slice(0,40).map((l) => ({
     id: l.id,
     userId: l.user_id,
     feature: l.feature,
@@ -260,7 +260,7 @@ export async function getAdminPlatformOverview(
   }));
 
   // 8. Filtered Platform Activity Events Query (Database-level filtering, Section D)
-  let activityQuery = (supabase.from("activity_events") as any)
+  let activityQuery = supabase.from("activity_events")
     .select("id, user_id, project_id, event_type, payload, created_at", { count: "exact" })
     .order("created_at", { ascending: false });
 
@@ -270,10 +270,10 @@ export async function getAdminPlatformOverview(
   if (filters.projectId) {
     activityQuery = activityQuery.eq("project_id", filters.projectId);
   } else if (filters.spaceId) {
-    const { data: spaceProjects } = await (supabase.from("projects") as any)
+    const { data: spaceProjects } = await supabase.from("projects")
       .select("id")
       .eq("space_id", filters.spaceId);
-    const pIds = (spaceProjects || []).map((p: any) => p.id);
+    const pIds = (spaceProjects || []).map((p) => p.id);
     if (pIds.length > 0) {
       activityQuery = activityQuery.in("project_id", pIds);
     } else {
@@ -299,7 +299,7 @@ export async function getAdminPlatformOverview(
   activityQuery = activityQuery.range(offset, offset + limit - 1);
 
   const { data: filteredEventsRaw, count: totalFilteredActivity } = await activityQuery;
-  const filteredActivity = (filteredEventsRaw || []).map((e: any) => ({
+  const filteredActivity = (filteredEventsRaw || []).map((e) => ({
     id: e.id,
     userId: e.user_id,
     projectId: e.project_id,
@@ -309,7 +309,7 @@ export async function getAdminPlatformOverview(
   }));
 
   // Distinct recently active users (from activity events)
-  const activeUserIds = new Set(filteredActivity.map((e: any) => e.userId));
+  const activeUserIds = new Set(filteredActivity.map((e) => e.userId));
 
   // System Health calculation
   const materialFailureRate =
@@ -389,7 +389,7 @@ export async function getAdminUserDetail(targetUserId: string) {
   const supabase = createAdminClient();
 
   // 1. User profile
-  const { data: profile } = await (supabase.from("profiles") as any)
+  const { data: profile } = await supabase.from("profiles")
     .select("id, email, display_name, is_admin, created_at, updated_at")
     .eq("id", targetUserId)
     .single();
@@ -399,35 +399,35 @@ export async function getAdminUserDetail(targetUserId: string) {
   // 2. Spaces & Projects & Recommendations
   const [spacesRes, projectsRes, activityRes, assessmentsRes, masteryRes, aiLogsRes, recsRes] =
     await Promise.all([
-      (supabase.from("spaces") as any)
+      supabase.from("spaces")
         .select("id, name, description, created_at")
         .eq("user_id", targetUserId)
         .order("created_at", { ascending: false }),
 
-      (supabase.from("projects") as any)
+      supabase.from("projects")
         .select("id, name, description, learning_goal, space_id, created_at, updated_at")
         .eq("user_id", targetUserId)
         .order("created_at", { ascending: false }),
 
-      (supabase.from("activity_events") as any)
+      supabase.from("activity_events")
         .select("id, project_id, event_type, payload, created_at")
         .eq("user_id", targetUserId)
         .order("created_at", { ascending: false })
         .limit(25),
 
-      (supabase.from("assessments") as any)
+      supabase.from("assessments")
         .select("id, project_id, score, question_count, status, completed_at, started_at")
         .eq("user_id", targetUserId)
         .eq("status", "completed")
         .order("started_at", { ascending: false }),
 
-      (supabase.from("concept_mastery") as any)
+      supabase.from("concept_mastery")
         .select("concept_id, project_id, mastery_score, trend, assessment_count, concepts(name), projects(name)")
         .eq("user_id", targetUserId)
         .order("mastery_score", { ascending: false }),
 
       usageFor(targetUserId),
-      (supabase.from("recommendations") as any)
+      supabase.from("recommendations")
         .select("id, project_id, concept_id, priority, action_type, reasoning, status, created_at, projects(name)")
         .eq("user_id", targetUserId)
         .order("created_at", { ascending: false })
@@ -436,7 +436,7 @@ export async function getAdminUserDetail(targetUserId: string) {
 
   const assessments = assessmentsRes.data || [];
   const validScores = assessments
-    .map((a: any) => (typeof a.score === "number" ? a.score : null))
+    .map((a) => (typeof a.score === "number" ? a.score : null))
     .filter((s: number | null): s is number => s !== null);
 
   const avgScore =
@@ -446,7 +446,7 @@ export async function getAdminUserDetail(targetUserId: string) {
 
   const aiLogs = aiLogsRes;
   const totalCostUsd = aiLogs.reduce(
-    (sum: number, l: any) => sum + (Number(l.estimated_cost_usd) || 0),
+    (sum: number, l) => sum + (Number(l.estimated_cost_usd) || 0),
     0
   );
 
@@ -463,7 +463,7 @@ export async function getAdminUserDetail(targetUserId: string) {
     activity: activityRes.data || [],
     assessments,
     averageScore: avgScore,
-    mastery: masteryRes.data || [],
+    mastery: (masteryRes.data || []).filter(row => row.assessment_count > 0),
     recommendations: recsRes.data || [],
     aiUsage: {
       totalCalls: aiLogs.length,

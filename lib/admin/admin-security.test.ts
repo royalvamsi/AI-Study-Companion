@@ -23,7 +23,7 @@ describe("Admin Authorization & Security Audit (Section E)", () => {
       const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
       const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
 
-      (createAdminClient as any).mockReturnValue({
+      vi.mocked(createAdminClient, { partial: true }).mockReturnValue({
         from: mockFrom,
       });
 
@@ -42,7 +42,7 @@ describe("Admin Authorization & Security Audit (Section E)", () => {
       const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
       const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
 
-      (createAdminClient as any).mockReturnValue({
+      vi.mocked(createAdminClient, { partial: true }).mockReturnValue({
         from: mockFrom,
       });
 
@@ -60,7 +60,7 @@ describe("Admin Authorization & Security Audit (Section E)", () => {
       const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
       const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
 
-      (createAdminClient as any).mockReturnValue({
+      vi.mocked(createAdminClient, { partial: true }).mockReturnValue({
         from: mockFrom,
       });
 
@@ -113,7 +113,7 @@ describe("Admin Authorization & Security Audit (Section E)", () => {
         };
       });
 
-      (createAdminClient as any).mockReturnValue({
+      vi.mocked(createAdminClient, { partial: true }).mockReturnValue({
         from: mockFrom,
       });
 
@@ -143,7 +143,7 @@ describe("Admin Authorization & Security Audit (Section E)", () => {
       const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
       const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
 
-      (createAdminClient as any).mockReturnValue({
+      vi.mocked(createAdminClient, { partial: true }).mockReturnValue({
         from: mockFrom,
       });
 
@@ -260,7 +260,7 @@ describe("Admin Authorization & Security Audit (Section E)", () => {
         };
       });
 
-      (createAdminClient as any).mockReturnValue({
+      vi.mocked(createAdminClient, { partial: true }).mockReturnValue({
         from: mockFrom,
       });
 

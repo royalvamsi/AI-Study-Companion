@@ -14,7 +14,7 @@ describe("Middleware Route Guard & Admin-Only Security Audit", () => {
     vi.clearAllMocks();
   });
 
-  function setupMockSupabase(user: any | null, profile: { is_admin?: boolean } | null) {
+  function setupMockSupabase(user: { id: string; email?: string; user_metadata?: Record<string, unknown>; app_metadata?: Record<string, unknown> } | null, profile: { is_admin?: boolean } | null) {
     const mockGetUser = vi.fn().mockResolvedValue({
       data: { user },
       error: user ? null : { message: "Not authenticated" },
@@ -29,7 +29,7 @@ describe("Middleware Route Guard & Admin-Only Security Audit", () => {
     const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
     const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
 
-    (createServerClient as any).mockReturnValue({
+    vi.mocked(createServerClient, { partial: true }).mockReturnValue({
       auth: { getUser: mockGetUser },
       from: mockFrom,
     });

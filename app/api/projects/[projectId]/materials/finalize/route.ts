@@ -33,8 +33,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
     }
 
     // 2. Verify project ownership
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: project } = await (supabase.from("projects") as any)
+     
+    const { data: project } = await supabase.from("projects")
       .select("id")
       .eq("id", projectId)
       .eq("user_id", user.id)
@@ -122,8 +122,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
     //
     // We execute separate .eq() lookups to avoid interpolating raw filePaths into PostgREST filter strings,
     // which can fail on filenames containing commas, parentheses, or filter delimiters.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: materialById, error: materialByIdError } = await (supabase.from("materials") as any)
+     
+    const { data: materialById, error: materialByIdError } = await supabase.from("materials")
       .select()
       .eq("project_id", projectId)
       .eq("user_id", user.id)
@@ -144,7 +144,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
     }
 
     const { data: materialByPath, error: materialByPathError } = await (
-      supabase.from("materials") as any
+      supabase.from("materials")
     )
       .select()
       .eq("project_id", projectId)
@@ -179,8 +179,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
 
       if (listData && Array.isArray(listData)) {
         fileExists = listData.some(
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (item: any) => item.name === pathFileName || item.name === fileName,
+           
+          (item) => item.name === pathFileName || item.name === fileName,
         );
       }
     }
@@ -193,8 +193,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
     }
 
     // 8. Insert row into materials table
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: material, error: insertError } = await (adminSupabase.from("materials") as any)
+     
+    const { data: material, error: insertError } = await adminSupabase.from("materials")
       .insert({
         id: materialId,
         project_id: projectId,
@@ -215,9 +215,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
       // The authoritative condition for whether a storage object is referenced is exact file_path match.
       // A record with matching materialId but differing file_path does NOT reference this storage object.
       // Never delete a Storage object that is already referenced by an existing material record.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       const { data: referencingMaterial, error: lookupError } = await (
-        adminSupabase.from("materials") as any
+        adminSupabase.from("materials")
       )
         .select()
         .eq("file_path", filePath)
@@ -272,9 +272,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
       const failureReason = "Failed to start processing. Please try uploading again.";
 
       // Mark materials row as failed rather than leaving it stuck in queued
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       const { data: updatedMaterial, error: updateError } = await (
-        adminSupabase.from("materials") as any
+        adminSupabase.from("materials")
       )
         .update({
           status: "failed",
@@ -331,8 +331,8 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ p
     }
 
     // 2. Verify project ownership
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: project } = await (supabase.from("projects") as any)
+     
+    const { data: project } = await supabase.from("projects")
       .select("id")
       .eq("id", projectId)
       .eq("user_id", user.id)
@@ -371,9 +371,9 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ p
     // The authoritative condition for whether a storage object is referenced is exact file_path match.
     // A record with matching materialId but differing file_path does NOT reference this storage object.
     const adminSupabase = createAdminClient();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     const { data: referencingMaterial, error: lookupError } = await (
-      adminSupabase.from("materials") as any
+      adminSupabase.from("materials")
     )
       .select("id")
       .eq("file_path", filePath)

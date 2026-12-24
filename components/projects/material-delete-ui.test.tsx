@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ProjectDetailContent } from "./project-detail-content";
 
 // Polyfill window methods for jsdom
@@ -204,7 +204,7 @@ describe("ProjectDetailContent — Real Component-Level Material Deletion Tests"
   });
 
   it("4. loading state disables buttons and prevents duplicate requests while DELETE is pending", async () => {
-    let resolveDeletePromise!: (value: any) => void;
+    let resolveDeletePromise!: (value: unknown) => void;
     const pendingPromise = new Promise((resolve) => {
       resolveDeletePromise = resolve;
     });

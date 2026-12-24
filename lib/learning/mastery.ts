@@ -174,10 +174,11 @@ export async function getProjectMastery(
   const { data } = await supabase
     .from("concept_mastery")
     .select("mastery_score")
+    .gt("assessment_count", 0)
     .eq("project_id", projectId)
     .eq("user_id", userId);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const rows = data as Array<{ mastery_score: number }> | null;
   if (!rows || rows.length === 0) return 0;
   const avg = rows.reduce((sum, m) => sum + m.mastery_score, 0) / rows.length;

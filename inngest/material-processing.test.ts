@@ -310,7 +310,7 @@ describe("Material Processing - Section 2: Duplicate-Job Protection", () => {
 
     const simulatePipelineRun = async (event: { materialId: string; fileName: string }) => {
       const mockSupabase = {
-        from: (table: string) => ({
+        from: () => ({
           select: () => ({
             eq: () => ({
               single: async () => ({ data: { status: currentStatus }, error: null }),

@@ -45,7 +45,7 @@ export async function getPersistentLearningContext(
   // 1. Fetch Concept Mastery (strengths & weaknesses)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: masteryRows, error: masteryRowsError } = await (supabase.from("concept_mastery") as any)
-    .select("mastery_score, trend, concepts(name)")
+    .select("mastery_score, assessment_count, trend, concepts(name)")
     .eq("project_id", projectId)
     .eq("user_id", userId);
     if (masteryRowsError) throw masteryRowsError;
@@ -55,6 +55,7 @@ export async function getPersistentLearningContext(
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   for (const row of (masteryRows as any[]) ?? []) {
+    if (row.assessment_count === 0) continue;
     const conceptName = row.concepts?.name ?? "Concept";
     const score = row.mastery_score ?? 0;
     const trend = row.trend ?? "STABLE";
@@ -83,7 +84,7 @@ export async function getPersistentLearningContext(
   );
 
   // 3. Fetch Recent Assessment Scores
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const { data: assessmentRows, error: assessmentRowsError } = await supabase.from("assessments")
     .select("score, completed_at")
     .eq("project_id", projectId)
@@ -93,7 +94,7 @@ export async function getPersistentLearningContext(
     .limit(3);
     if (assessmentRowsError) throw assessmentRowsError;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const recentQuizScores = (assessmentRows ?? []).flatMap(a => a.score === null ? [] : [a.score]);
 
   // 4. Compose structured, bounded context for the Tutor prompt

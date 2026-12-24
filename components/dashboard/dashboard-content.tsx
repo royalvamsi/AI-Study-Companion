@@ -26,7 +26,6 @@ import {
   Loader2,
   Sparkles,
   ArrowRight,
-  Target,
   BookOpen,
   CheckCircle2,
   Clock,
@@ -1060,10 +1059,10 @@ export function DashboardContent({
                           </p>
                           {evt.payload && typeof evt.payload === "object" && (
                             <p className="text-[11px] text-neutral-500 truncate mt-0.5">
-                              {(evt.payload as any).file_name ||
-                                (evt.payload as any).topic ||
-                                ((evt.payload as any).score !== undefined
-                                  ? `Score: ${(evt.payload as any).score}%`
+                              {(typeof evt.payload.file_name === "string" && evt.payload.file_name) ||
+                                (typeof evt.payload.topic === "string" && evt.payload.topic) ||
+                                (evt.payload.score !== undefined
+                                  ? `Score: ${evt.payload.score}%`
                                   : null)}
                             </p>
                           )}

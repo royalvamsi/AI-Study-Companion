@@ -30,7 +30,7 @@ async function main() {
   });
 
   // Verify another user exists or create a synthetic unrelated user ID for isolation checks
-  const unrelatedUserId = users[1]?.id ?? "00000000-0000-0000-0000-000000000001";
+
 
   // -------------------------------------------------------------
   // TEST CASE A: Deletion of Space with 0 projects

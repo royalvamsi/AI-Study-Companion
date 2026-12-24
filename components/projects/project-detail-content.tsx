@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useMemo, useState, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -95,15 +95,13 @@ export function ProjectDetailContent({
   mastery,
 }: ProjectDetailContentProps) {
   const router = useRouter();
-  const [currentMaterials, setCurrentMaterials] = useState<Material[]>(materials);
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
+  const currentMaterials = useMemo(() => materials.filter((m) => !deletedIds.includes(m.id)), [materials, deletedIds]);
   const [materialToDelete, setMaterialToDelete] = useState<Material | null>(null);
   const [deletingMaterial, setDeletingMaterial] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleteSuccessMessage, setDeleteSuccessMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    setCurrentMaterials(materials);
-  }, [materials]);
 
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
@@ -152,7 +150,7 @@ export function ProjectDetailContent({
 
       const deletedId = materialToDelete.id;
       const deletedName = materialToDelete.file_name;
-      setCurrentMaterials((prev) => prev.filter((m) => m.id !== deletedId));
+      setDeletedIds((prev) => [...prev, deletedId]);
       setDeleteSuccessMessage(`Material "${deletedName}" was successfully deleted.`);
       setMaterialToDelete(null);
       setDeletingMaterial(false);
@@ -695,7 +693,7 @@ export function ProjectDetailContent({
                         {concept.name}
                       </h4>
                       <span className="text-[11px] font-bold text-neutral-700 shrink-0">
-                        {score > 0 ? `${score.toFixed(0)}%` : "Unrated"}
+                        {cm ? `${score.toFixed(0)}%` : "Unrated"}
                       </span>
                     </div>
 

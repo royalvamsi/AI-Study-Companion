@@ -6,20 +6,15 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import {
-  Lightbulb,
   Sparkles,
   CheckCircle2,
-  Brain,
   ClipboardCheck,
   Filter,
   Check,
   RotateCcw,
   MessageSquare,
-  ArrowRight,
-  Target,
 } from "lucide-react";
 
 interface RecommendationItem {

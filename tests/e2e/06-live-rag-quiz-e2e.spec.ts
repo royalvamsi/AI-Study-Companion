@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test";
-import path from "path";
 import { createClient } from "@supabase/supabase-js";
 
 test.describe("Phase 30: Live Ingestion, Grounded RAG, and Adaptive Quiz E2E", () => {

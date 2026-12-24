@@ -5,13 +5,6 @@ import { GradingResultSchema } from "@/lib/ai/grading";
 
 describe("Quiz Grounding & Adaptive Learning Engine", () => {
   describe("1. Deterministic Multi-Signal Adaptive Selection", () => {
-    const mockConcepts = [
-      { id: "c1", name: "Symmetric Encryption", description: "Shared secret cipher" },
-      { id: "c2", name: "Public Key Cryptography", description: "Asymmetric key pairs" },
-      { id: "c3", name: "Hash Functions & SHA", description: "One-way digest" },
-      { id: "c4", name: "Digital Signatures", description: "Authenticity verification" },
-    ];
-
     it("TEST A — Recent performance: changes priority and target difficulty for same concept and mistakes", () => {
       const concept = [{ id: "c1", name: "Symmetric Encryption", description: null }];
       const baseMastery = { masteryScore: 50, trend: "STABLE", lastAssessedAt: new Date().toISOString(), assessmentCount: 2 };

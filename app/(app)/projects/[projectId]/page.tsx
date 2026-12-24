@@ -59,6 +59,7 @@ export default async function ProjectDetailPage({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: mastery } = await (supabase.from("concept_mastery") as any)
     .select("concept_id, mastery_score, trend")
+    .gt("assessment_count", 0)
     .eq("project_id", projectId)
     .eq("user_id", user.id);
 
